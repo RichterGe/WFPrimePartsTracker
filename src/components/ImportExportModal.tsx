@@ -250,20 +250,24 @@ export function ImportExportModal({
                 <summary>How to find your Account ID</summary>
                 <ol>
                   <li>
-                    <strong>Any platform:</strong> Sign in at{' '}
+                    <strong>PC (EE.log — easiest):</strong> Open{' '}
+                    <code>%LOCALAPPDATA%\Warframe\EE.log</code> (Windows) or{' '}
+                    <code>
+                      ~/.local/share/Steam/steamapps/compatdata/230410/pfx/drive_c/users/steamuser/AppData/Local/Warframe/EE.log
+                    </code>{' '}
+                    (Linux Steam; prefix with <code>~/.var/app/com.valvesoftware.Steam/</code> for
+                    Flatpak). Search for <code>Logged in &lt;YourName&gt;</code> and copy the
+                    24-char hex ID in parentheses right after.
+                  </li>
+                  <li>
+                    <strong>Any platform (browser cookie):</strong> Sign in at{' '}
                     <a href="https://www.warframe.com/" target="_blank" rel="noreferrer">
                       warframe.com
                     </a>
-                    , open{' '}
-                    <a href="https://www.warframe.com/api/user-data" target="_blank" rel="noreferrer">
-                      warframe.com/api/user-data
-                    </a>
-                    , and copy the value after <code>&quot;user_id&quot;:</code>.
-                  </li>
-                  <li>
-                    <strong>PC (EE.log):</strong> Open{' '}
-                    <code>%LOCALAPPDATA%\Warframe\EE.log</code> and search for{' '}
-                    <code>Logged in &lt;YourName&gt;</code> — the ID is in parentheses right after.
+                    , open DevTools (<code>F12</code>) → <strong>Application → Cookies</strong>{' '}
+                    (Chrome/Edge) or <strong>Storage → Cookies</strong> (Firefox) →{' '}
+                    <code>https://www.warframe.com</code>, and copy the <code>gid</code> value.
+                    (Don&apos;t share your cookies publicly.)
                   </li>
                 </ol>
               </details>
