@@ -11,15 +11,19 @@ import './FilterBar.css';
 interface FilterBarProps {
   filters: FilterOptions;
   showVaultedRelics: boolean;
+  groupByCategory: boolean;
   onChangeFilters: (patch: Partial<FilterOptions>) => void;
   onToggleVaultedRelics: (show: boolean) => void;
+  onToggleGroupByCategory: (group: boolean) => void;
 }
 
 export function FilterBar({
   filters,
   showVaultedRelics,
+  groupByCategory,
   onChangeFilters,
   onToggleVaultedRelics,
+  onToggleGroupByCategory,
 }: FilterBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -122,10 +126,9 @@ export function FilterBar({
             value={filters.sort}
             onChange={(e) => onChangeFilters({ sort: e.target.value as SortOption })}
           >
-            <option value="closest">Sort: Closest to Done</option>
             <option value="name">Sort: Name (A–Z)</option>
+            <option value="closest">Sort: Closest to Done</option>
             <option value="newest">Sort: Newest Release</option>
-            <option value="category">Sort: Category</option>
           </select>
         </div>
 
@@ -144,15 +147,27 @@ export function FilterBar({
             ))}
           </div>
 
-          <label className="vaulted-toggle" htmlFor="show-vaulted-relics">
-            <input
-              id="show-vaulted-relics"
-              type="checkbox"
-              checked={showVaultedRelics}
-              onChange={(e) => onToggleVaultedRelics(e.target.checked)}
-            />
-            <span>Show vaulted relics</span>
-          </label>
+          <div className="filter-toggles">
+            <label className="vaulted-toggle" htmlFor="group-by-category">
+              <input
+                id="group-by-category"
+                type="checkbox"
+                checked={groupByCategory}
+                onChange={(e) => onToggleGroupByCategory(e.target.checked)}
+              />
+              <span>Group by category</span>
+            </label>
+
+            <label className="vaulted-toggle" htmlFor="show-vaulted-relics">
+              <input
+                id="show-vaulted-relics"
+                type="checkbox"
+                checked={showVaultedRelics}
+                onChange={(e) => onToggleVaultedRelics(e.target.checked)}
+              />
+              <span>Show vaulted relics</span>
+            </label>
+          </div>
         </div>
       </div>
     </section>

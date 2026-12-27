@@ -5,10 +5,12 @@ import { ImportExportModal } from './components/ImportExportModal';
 import { PrimeCard } from './components/PrimeCard';
 import { PrimeTable } from './components/PrimeTable';
 import { UndoToast } from './components/UndoToast';
-import { filterAndSortItems, getOverallSummary } from './lib/filters';
+import { filterAndSortItems, getOverallSummary, groupItemsByCategory } from './lib/filters';
 import {
   craftItem,
   createEmptyTrackerState,
+  cyclePartOwned,
+  decrementPartOwned,
   loadTrackerState,
   saveTrackerState,
   setPartCount,
@@ -24,7 +26,7 @@ const DEFAULT_FILTERS: FilterOptions = {
   category: 'All',
   status: 'need',
   availability: 'all',
-  sort: 'closest',
+  sort: 'name',
 };
 
 const MAX_UNDO = 20;
@@ -101,6 +103,14 @@ export function App() {
     setState((prev) => togglePartOwned(prev, partId, required));
   }, []);
 
+  const handleCyclePart = useCallback((partId: string, required: number) => {
+    setState((prev) => cyclePartOwned(prev, partId, required));
+  }, []);
+
+  const handleDecrementPart = useCallback((partId: string) => {
+    setState((prev) => decrementPartOwned(prev, partId));
+  }, []);
+
   const handleSetPartCount = useCallback((partId: string, count: number) => {
     setState((prev) => setPartCount(prev, partId, count));
   }, []);
@@ -132,6 +142,10 @@ export function App() {
 
   const handleToggleVaultedRelics = useCallback((showVaultedRelics: boolean) => {
     setState((prev) => setPreferences(prev, { showVaultedRelics }));
+  }, []);
+
+  const handleToggleGroupByCategory = useCallback((groupByCategory: boolean) => {
+    setState((prev) => setPreferences(prev, { groupByCategory }));
   }, []);
 
   const handleImportState = useCallback(
@@ -197,6 +211,8 @@ export function App() {
     return filterAndSortItems(catalog.items, catalog.relics, state, filters);
   }, [catalog, state, filters]);
 
+  const activeGrouping = state.preferences.groupByCategory && filters.category === 'All';
+
   const hasActiveFilters =
     filters.search.trim() !== '' ||
     filters.category !== 'All' ||
@@ -217,8 +233,10 @@ export function App() {
       <FilterBar
         filters={filters}
         showVaultedRelics={state.preferences.showVaultedRelics}
+        groupByCategory={state.preferences.groupByCategory}
         onChangeFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
         onToggleVaultedRelics={handleToggleVaultedRelics}
+        onToggleGroupByCategory={handleToggleGroupByCategory}
       />
 
       <main className="main-content">
@@ -284,10 +302,40 @@ export function App() {
                   relics={catalog.relics}
                   state={state}
                   showVaultedRelics={state.preferences.showVaultedRelics}
-                  onTogglePart={handleTogglePart}
+                  groupByCategory={activeGrouping}
+                  onCyclePart={handleCyclePart}
+                  onDecrementPart={handleDecrementPart}
                   onCraftItem={handleCraftItem}
                   onToggleMastered={handleToggleMastered}
                 />
+              ) : activeGrouping ? (
+                <div className="category-sections">
+                  {groupItemsByCategory(filteredItems).map(({ group, items: groupItems }) => (
+                    <section key={group} className="category-section" aria-label={group}>
+                      <h2 className="category-section-heading">
+                        <span>{group}</span>
+                        <span className="category-section-count">{groupItems.length}</span>
+                      </h2>
+                      <div className="prime-grid">
+                        {groupItems.map((item) => (
+                          <PrimeCard
+                            key={item.id}
+                            item={item}
+                            relics={catalog.relics}
+                            state={state}
+                            showVaultedRelics={state.preferences.showVaultedRelics}
+                            isHighlighted={highlightedItemId === item.id}
+                            onTogglePart={handleTogglePart}
+                            onSetPartCount={handleSetPartCount}
+                            onCraftItem={handleCraftItem}
+                            onToggleMastered={handleToggleMastered}
+                            onJumpToItem={handleJumpToItem}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
               ) : (
                 <div className="prime-grid">
                   {filteredItems.map((item) => (

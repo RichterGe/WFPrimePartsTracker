@@ -85,33 +85,9 @@
   opacity: 0.78;
 }
 
-/* Popover / Tooltip */
+/* Popover / Tooltip — positioned via FloatingPopover portal */
 .relic-popover {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 0;
-  z-index: 40;
-  width: 268px;
-  padding: 0.72rem 0.8rem;
-  border-radius: var(--radius-md);
-  background: #171a21;
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-popover);
-  pointer-events: auto;
-  text-align: left;
-  font-family: var(--font-sans);
-  animation: popover-in 120ms ease-out;
-}
-
-@keyframes popover-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  width: 284px;
 }
 
 .relic-popover-head {
@@ -127,6 +103,38 @@
   font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-primary);
+}
+
+.relic-popover-parts {
+  list-style: none;
+  margin: 0 0 0.35rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.relic-popover-part-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-primary);
+}
+
+.relic-popover-part-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.relic-popover-part-name span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .relic-popover-row {
@@ -156,8 +164,10 @@
 
 .relic-popover-chances {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--text-primary);
+  font-size: 0.71rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .relic-popover-farms {

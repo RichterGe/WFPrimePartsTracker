@@ -11,7 +11,8 @@ export function createEmptyTrackerState(): TrackerState {
     completedItems: {},
     preferences: {
       showVaultedRelics: false,
-      viewMode: 'cards',
+      viewMode: 'compact',
+      groupByCategory: false,
     },
   };
 }
@@ -50,7 +51,8 @@ function sanitizePreferences(raw: unknown): TrackerPreferences {
   const rec = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   return {
     showVaultedRelics: Boolean(rec.showVaultedRelics),
-    viewMode: rec.viewMode === 'compact' ? 'compact' : 'cards',
+    viewMode: rec.viewMode === 'cards' ? 'cards' : 'compact',
+    groupByCategory: Boolean(rec.groupByCategory),
   };
 }
 
@@ -107,6 +109,27 @@ export function togglePartOwned(state: TrackerState, partId: string, required: n
   const current = state.ownedParts[partId] ?? 0;
   const next = current >= required ? 0 : required;
   return setPartCount(state, partId, next);
+}
+
+/**
+ * Increment a part count up to required, wrapping back to 0 once complete (0 -> 1 -> 2 -> 0).
+ * For single-copy parts this behaves identically to togglePartOwned.
+ */
+export function cyclePartOwned(state: TrackerState, partId: string, required: number): TrackerState {
+  const current = state.ownedParts[partId] ?? 0;
+  if (required <= 1) {
+    return setPartCount(state, partId, current >= 1 ? 0 : 1);
+  }
+  const next = current < required ? current + 1 : 0;
+  return setPartCount(state, partId, next);
+}
+
+/**
+ * Decrement an owned part count by 1 (clamped at 0).
+ */
+export function decrementPartOwned(state: TrackerState, partId: string): TrackerState {
+  const current = state.ownedParts[partId] ?? 0;
+  return setPartCount(state, partId, Math.max(0, current - 1));
 }
 
 export function toggleItemMastered(state: TrackerState, itemId: string): TrackerState {

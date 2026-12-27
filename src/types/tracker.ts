@@ -8,6 +8,7 @@ export interface CompletedItemRecord {
 export interface TrackerPreferences {
   showVaultedRelics: boolean;
   viewMode: ViewMode;
+  groupByCategory: boolean;
 }
 
 export interface TrackerState {
@@ -39,7 +40,7 @@ export type StatusFilter = 'need' | 'missing' | 'ready' | 'almost' | 'mastered' 
 
 export type AvailabilityFilter = 'all' | 'farmable' | 'unvaulted' | 'resurgence' | 'vaulted';
 
-export type SortOption = 'closest' | 'name' | 'newest' | 'category';
+export type SortOption = 'name' | 'closest' | 'newest';
 
 export interface FilterOptions {
   search: string;

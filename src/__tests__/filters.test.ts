@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { filterAndSortItems, getItemProgress, getOverallSummary } from '../lib/filters';
+import {
+  filterAndSortItems,
+  getDucatDelta,
+  getItemProgress,
+  getOverallSummary,
+  groupItemsByCategory,
+  isNonStandardDucats,
+} from '../lib/filters';
 import { createEmptyTrackerState, setPartCount, toggleItemMastered } from '../state/storage';
 import type { PrimeItem, RelicInfo } from '../types/catalog';
 
@@ -164,5 +171,53 @@ describe('filters and sorting', () => {
       partsNeededCount: 2,
       unmasteredItemsCount: 2,
     });
+  });
+
+  it('detects non-standard ducat values accurately', () => {
+    const base = {
+      id: 'p',
+      name: 'Part',
+      required: 1,
+      availability: 'unvaulted' as const,
+      relics: [],
+      missionDrops: [],
+    };
+    expect(isNonStandardDucats({ ...base, rarity: 'Common', ducats: 15 })).toBe(false);
+    expect(isNonStandardDucats({ ...base, rarity: 'Uncommon', ducats: 45 })).toBe(false);
+    expect(isNonStandardDucats({ ...base, rarity: 'Rare', ducats: 100 })).toBe(false);
+    expect(isNonStandardDucats({ ...base, rarity: 'Common', ducats: 25 })).toBe(true);
+    expect(isNonStandardDucats({ ...base, rarity: 'Uncommon', ducats: 65 })).toBe(true);
+    expect(isNonStandardDucats({ ...base, rarity: 'Rare', ducats: 65 })).toBe(true);
+    expect(isNonStandardDucats({ ...base, rarity: null, ducats: 0 })).toBe(false);
+
+    expect(getDucatDelta({ ...base, rarity: 'Common', ducats: 15 })).toBeNull();
+    expect(getDucatDelta({ ...base, rarity: 'Common', ducats: 25 })).toBe('higher');
+    expect(getDucatDelta({ ...base, rarity: 'Uncommon', ducats: 65 })).toBe('higher');
+    expect(getDucatDelta({ ...base, rarity: 'Uncommon', ducats: 25 })).toBe('lower');
+    expect(getDucatDelta({ ...base, rarity: 'Rare', ducats: 65 })).toBe('lower');
+    expect(getDucatDelta({ ...base, rarity: null, ducats: 0 })).toBeNull();
+  });
+
+  it('groups items into canonical 6-group order merging Arch-Gun and Sentinels', () => {
+    const archGun: PrimeItem = {
+      id: 'larkspur',
+      name: 'Larkspur Prime',
+      category: 'Arch-Gun',
+      type: 'Arch-Gun',
+      masteryReq: 8,
+      releaseDate: null,
+      imageName: null,
+      availability: 'vaulted',
+      parts: [],
+    };
+    const grouped = groupItemsByCategory([ITEMS[2], archGun, ITEMS[1], ITEMS[0]]);
+    expect(grouped.map((g) => g.group)).toEqual([
+      'Warframes',
+      'Melee',
+      'Archwing',
+      'Companions',
+    ]);
+    expect(grouped[2].items.map((i) => i.name)).toEqual(['Larkspur Prime']);
+    expect(grouped[3].items.map((i) => i.name)).toEqual(['Nautilus Prime']);
   });
 });

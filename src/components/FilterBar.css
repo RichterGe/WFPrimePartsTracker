@@ -152,6 +152,13 @@
   color: var(--accent-gold-bright);
 }
 
+.filter-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
 .vaulted-toggle {
   display: inline-flex;
   align-items: center;

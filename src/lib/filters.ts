@@ -1,8 +1,27 @@
-import type { EquipmentCategory, PrimeItem, RelicInfo } from '../types/catalog';
+import type { EquipmentCategory, PrimeItem, PrimePart, Rarity, RelicInfo } from '../types/catalog';
 import type { CategoryFilter, FilterOptions, TrackerState } from '../types/tracker';
 
-export const CATEGORY_GROUPS: ReadonlyArray<CategoryFilter> = [
-  'All',
+export const STANDARD_DUCATS: Record<Rarity, number> = {
+  Common: 15,
+  Uncommon: 45,
+  Rare: 100,
+};
+
+export function getDucatDelta(part: PrimePart): 'higher' | 'lower' | null {
+  if (part.rarity == null || part.ducats <= 0) return null;
+  const standard = STANDARD_DUCATS[part.rarity];
+  if (part.ducats > standard) return 'higher';
+  if (part.ducats < standard) return 'lower';
+  return null;
+}
+
+export function isNonStandardDucats(part: PrimePart): boolean {
+  return getDucatDelta(part) !== null;
+}
+
+export type CategoryGroup = Exclude<CategoryFilter, 'All'>;
+
+export const CATEGORY_GROUP_ORDER: ReadonlyArray<CategoryGroup> = [
   'Warframes',
   'Primary',
   'Secondary',
@@ -11,15 +30,40 @@ export const CATEGORY_GROUPS: ReadonlyArray<CategoryFilter> = [
   'Companions',
 ];
 
+export const CATEGORY_GROUPS: ReadonlyArray<CategoryFilter> = ['All', ...CATEGORY_GROUP_ORDER];
+
+export function getCategoryGroup(category: EquipmentCategory): CategoryGroup {
+  if (category === 'Archwing' || category === 'Arch-Gun' || category === 'Arch-Melee') {
+    return 'Archwing';
+  }
+  if (category === 'Sentinels' || category === 'Pets') {
+    return 'Companions';
+  }
+  return category;
+}
+
 export function matchesCategoryGroup(category: EquipmentCategory, group: CategoryFilter): boolean {
   if (group === 'All') return true;
-  if (group === 'Archwing') {
-    return category === 'Archwing' || category === 'Arch-Gun' || category === 'Arch-Melee';
+  return getCategoryGroup(category) === group;
+}
+
+export function groupItemsByCategory(
+  items: PrimeItem[],
+): Array<{ group: CategoryGroup; items: PrimeItem[] }> {
+  const buckets = new Map<CategoryGroup, PrimeItem[]>();
+  for (const item of items) {
+    const group = getCategoryGroup(item.category);
+    const list = buckets.get(group);
+    if (list) {
+      list.push(item);
+    } else {
+      buckets.set(group, [item]);
+    }
   }
-  if (group === 'Companions') {
-    return category === 'Sentinels' || category === 'Pets';
-  }
-  return category === group;
+  return CATEGORY_GROUP_ORDER.filter((g) => buckets.has(g)).map((group) => ({
+    group,
+    items: buckets.get(group)!,
+  }));
 }
 
 export interface ItemProgress {
@@ -197,10 +241,6 @@ export function filterAndSortItems(
         const dateA = a.releaseDate ?? '';
         const dateB = b.releaseDate ?? '';
         if (dateA !== dateB) return dateB.localeCompare(dateA);
-        return a.name.localeCompare(b.name);
-      }
-      case 'category': {
-        if (a.category !== b.category) return a.category.localeCompare(b.category);
         return a.name.localeCompare(b.name);
       }
       case 'name':

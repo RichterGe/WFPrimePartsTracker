@@ -1,0 +1,30 @@
+.floating-popover {
+  position: fixed;
+  z-index: 100;
+  padding: 0.72rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: #171a21;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+  text-align: left;
+  font-family: var(--font-sans);
+  animation: floating-popover-in 120ms ease-out;
+  max-width: calc(100vw - 24px);
+}
+
+.floating-popover--interactive {
+  pointer-events: auto;
+}
+
+.floating-popover--tooltip {
+  pointer-events: none;
+}
+
+@keyframes floating-popover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -74,21 +74,6 @@ export function Header({
             <div className="view-toggle" role="group" aria-label="View mode">
               <button
                 type="button"
-                id="view-cards-btn"
-                className="view-toggle-btn"
-                aria-pressed={viewMode === 'cards'}
-                onClick={() => onChangeViewMode('cards')}
-              >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
-                  <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
-                  <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
-                  <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
-                </svg>
-                Cards
-              </button>
-              <button
-                type="button"
                 id="view-compact-btn"
                 className="view-toggle-btn"
                 aria-pressed={viewMode === 'compact'}
@@ -103,6 +88,21 @@ export function Header({
                   />
                 </svg>
                 Table
+              </button>
+              <button
+                type="button"
+                id="view-cards-btn"
+                className="view-toggle-btn"
+                aria-pressed={viewMode === 'cards'}
+                onClick={() => onChangeViewMode('cards')}
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="3" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
+                  <rect x="13" y="3" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
+                  <rect x="3" y="13" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
+                  <rect x="13" y="13" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                Cards
               </button>
             </div>
 

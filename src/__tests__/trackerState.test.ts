@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   craftItem,
   createEmptyTrackerState,
+  cyclePartOwned,
+  decrementPartOwned,
   exportTrackerJson,
   loadTrackerState,
   parseImportedState,
   saveTrackerState,
   setPartCount,
+  setPreferences,
   STORAGE_KEY,
   toggleItemMastered,
   togglePartOwned,
@@ -127,5 +130,40 @@ describe('tracker storage and state reducers', () => {
     }
 
     expect(parseImportedState('invalid', SAMPLE_CATALOG).ok).toBe(false);
+  });
+
+  it('defaults to Table (compact) view and persists groupByCategory', () => {
+    const empty = createEmptyTrackerState();
+    expect(empty.preferences.viewMode).toBe('compact');
+    expect(empty.preferences.groupByCategory).toBe(false);
+
+    const updated = setPreferences(empty, { viewMode: 'cards', groupByCategory: true });
+    saveTrackerState(updated);
+    const loaded = loadTrackerState();
+    expect(loaded.preferences.viewMode).toBe('cards');
+    expect(loaded.preferences.groupByCategory).toBe(true);
+  });
+
+  it('cycles multi-copy parts (0 -> 1 -> 2 -> 0) and decrements cleanly', () => {
+    let state = createEmptyTrackerState();
+    // Single-copy part toggles 0 <-> 1
+    state = cyclePartOwned(state, 'bp', 1);
+    expect(state.ownedParts.bp).toBe(1);
+    state = cyclePartOwned(state, 'bp', 1);
+    expect(state.ownedParts.bp).toBeUndefined();
+
+    // Multi-copy part increments 0 -> 1 -> 2 -> 0
+    state = cyclePartOwned(state, 'barrel', 2);
+    expect(state.ownedParts.barrel).toBe(1);
+    state = cyclePartOwned(state, 'barrel', 2);
+    expect(state.ownedParts.barrel).toBe(2);
+    state = decrementPartOwned(state, 'barrel');
+    expect(state.ownedParts.barrel).toBe(1);
+    state = cyclePartOwned(state, 'barrel', 2);
+    expect(state.ownedParts.barrel).toBe(2);
+    state = cyclePartOwned(state, 'barrel', 2);
+    expect(state.ownedParts.barrel).toBeUndefined();
+    state = decrementPartOwned(state, 'barrel');
+    expect(state.ownedParts.barrel).toBeUndefined();
   });
 });

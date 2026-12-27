@@ -117,6 +117,36 @@ a:hover {
   align-items: stretch;
 }
 
+.category-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.category-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-default);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-gold-bright);
+}
+
+.category-section-count {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-interactive);
+  border-radius: var(--radius-pill);
+  padding: 0.08rem 0.45rem;
+}
+
 /* Shared button styles */
 .btn {
   display: inline-flex;
