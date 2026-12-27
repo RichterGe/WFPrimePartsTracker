@@ -1,9 +1,14 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import {
   getEquipmentCategoryLabel,
   getEquipmentProgress,
   groupEquipmentByCategory,
 } from '../lib/equipmentFilters';
+import {
+  fetchWikiAcquisition,
+  getCachedWikiAcquisition,
+  type WikiAcquisitionResult,
+} from '../lib/wikiAcquisition';
 import type { MissionDrop } from '../types/catalog';
 import type { EquipmentItem, EquipmentPart } from '../types/equipment';
 import type { TrackerState } from '../types/tracker';
@@ -19,6 +24,7 @@ interface EquipmentTableProps {
   onDecrementPart: (partId: string) => void;
   onToggleTracked: (item: EquipmentItem) => void;
   onCraftItem: (item: EquipmentItem) => void;
+  onToggleOwned: (item: EquipmentItem) => void;
   onToggleMastered: (item: EquipmentItem) => void;
 }
 
@@ -215,6 +221,148 @@ function SingleSourceBadge({ item }: { item: EquipmentItem }) {
   );
 }
 
+const WIKI_HOVER_DELAY_MS = 220;
+
+function EquipmentWikiLink({ item }: { item: EquipmentItem }) {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<WikiAcquisitionResult | null>(() =>
+    getCachedWikiAcquisition(item.wikiUrl),
+  );
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current != null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  function loadIfNeeded() {
+    const cached = getCachedWikiAcquisition(item.wikiUrl);
+    if (cached) {
+      setResult(cached);
+      setError(null);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    fetchWikiAcquisition(item.wikiUrl)
+      .then((data) => {
+        setResult(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : 'Could not load wiki snippet.');
+        setLoading(false);
+      });
+  }
+
+  function handleEnter() {
+    if (timerRef.current != null) window.clearTimeout(timerRef.current);
+    const cached = getCachedWikiAcquisition(item.wikiUrl);
+    if (cached) {
+      setResult(cached);
+      setError(null);
+      setOpen(true);
+      return;
+    }
+    timerRef.current = window.setTimeout(() => {
+      setOpen(true);
+      loadIfNeeded();
+    }, WIKI_HOVER_DELAY_MS);
+  }
+
+  function handleLeave() {
+    if (timerRef.current != null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setOpen(false);
+  }
+
+  return (
+    <>
+      <a
+        ref={linkRef}
+        className="eq-wiki-link"
+        href={item.wikiUrl}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`Open ${item.name} on Warframe Wiki (hover for acquisition summary)`}
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onFocus={handleEnter}
+        onBlur={handleLeave}
+      >
+        <svg
+          className="eq-wiki-icon"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9.2" stroke="currentColor" strokeWidth="1.9" />
+          <path
+            d="M12 10.7v5.3M12 7.6h.01"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span>Wiki ↗</span>
+      </a>
+
+      <FloatingPopover
+        anchorRef={linkRef}
+        open={open}
+        interactive={false}
+        className="part-tooltip wiki-tooltip"
+      >
+        <div className="part-tooltip-head">
+          <span className="part-tooltip-name">{item.name}</span>
+          <span className="wiki-tooltip-badge">
+            {result ? result.section : 'Acquisition'}
+          </span>
+        </div>
+
+        {loading && !result && (
+          <p className="wiki-tooltip-status">Loading acquisition summary from Warframe Wiki…</p>
+        )}
+
+        {error && !result && (
+          <p className="wiki-tooltip-status">
+            Couldn&apos;t load preview ({error}). Click to open the full wiki page.
+          </p>
+        )}
+
+        {result && result.paragraphs.length > 0 && (
+          <div className="wiki-tooltip-body">
+            {result.paragraphs.map((para, idx) => (
+              <p key={idx} className="wiki-tooltip-para">
+                {para}
+              </p>
+            ))}
+          </div>
+        )}
+
+        {result && result.paragraphs.length === 0 && (
+          <p className="wiki-tooltip-status">
+            No acquisition summary paragraph found — click to open the full wiki page.
+          </p>
+        )}
+
+        <div className="wiki-tooltip-foot">
+          <span>Warframe Wiki (CC BY-SA)</span>
+          <span>Click to open ↗</span>
+        </div>
+      </FloatingPopover>
+    </>
+  );
+}
+
 export function EquipmentTable({
   items,
   state,
@@ -223,6 +371,7 @@ export function EquipmentTable({
   onDecrementPart,
   onToggleTracked,
   onCraftItem,
+  onToggleOwned,
   onToggleMastered,
 }: EquipmentTableProps) {
   const groups = groupByCategory ? groupEquipmentByCategory(items) : [{ group: null, items }];
@@ -234,7 +383,7 @@ export function EquipmentTable({
           <tr>
             <th>Equipment</th>
             <th>Parts / Source</th>
-            <th>Wiki</th>
+            <th>Acquisition</th>
             <th style={{ textAlign: 'right' }}>Actions</th>
           </tr>
         </thead>
@@ -263,6 +412,7 @@ export function EquipmentTable({
                     key={item.id}
                     className={[
                       prog.isReadyToBuild ? 'table-row--ready' : '',
+                      prog.isOwned ? 'table-row--owned' : '',
                       prog.isMastered ? 'table-row--mastered' : '',
                     ]
                       .filter(Boolean)
@@ -273,8 +423,14 @@ export function EquipmentTable({
                         <EquipmentThumb name={item.name} imageName={item.imageName} />
                         <div className="table-item-text">
                           <div className="table-item-name">{item.name}</div>
-                          {subParts.length > 0 && (
-                            <div className="table-item-sub">{subParts.join(' · ')}</div>
+                          {(subParts.length > 0 || prog.isOwned) && (
+                            <div className="table-item-sub">
+                              {subParts.length > 0 && <span>{subParts.join(' · ')}</span>}
+                              {subParts.length > 0 && prog.isOwned && (
+                                <span aria-hidden="true">·</span>
+                              )}
+                              {prog.isOwned && <span className="table-owned-tag">Owned</span>}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -299,15 +455,7 @@ export function EquipmentTable({
                       )}
                     </td>
                     <td>
-                      <a
-                        className="eq-wiki-link"
-                        href={item.wikiUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`Open ${item.name} on Warframe Wiki`}
-                      >
-                        Wiki ↗
-                      </a>
+                      <EquipmentWikiLink item={item} />
                     </td>
                     <td>
                       <div className="table-actions-cell">
@@ -334,18 +482,34 @@ export function EquipmentTable({
                             />
                           </svg>
                         </button>
-                        {prog.isReadyToBuild && (
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => onCraftItem(item)}
-                          >
-                            Craft
-                          </button>
-                        )}
+                        {!prog.isMastered &&
+                          (prog.isReadyToBuild ? (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              title="Consume parts and mark as Owned (To Level)"
+                              onClick={() => onCraftItem(item)}
+                            >
+                              Craft
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className={`btn btn-sm${prog.isOwned ? ' btn-owned-active' : ''}`}
+                              aria-pressed={prog.isOwned}
+                              title={
+                                prog.isOwned
+                                  ? 'Owned (To Level) — click to unmark'
+                                  : 'Mark as Owned (hides from Need to Farm)'
+                              }
+                              onClick={() => onToggleOwned(item)}
+                            >
+                              {prog.isOwned ? 'Owned' : 'Own'}
+                            </button>
+                          ))}
                         <button
                           type="button"
-                          className="btn btn-sm"
+                          className={`btn btn-sm${prog.isOwned ? ' btn-primary' : ''}`}
                           onClick={() => onToggleMastered(item)}
                         >
                           {prog.isMastered ? 'Unmaster' : 'Master'}

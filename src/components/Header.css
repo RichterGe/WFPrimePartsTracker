@@ -162,7 +162,7 @@
 .header-metrics {
   margin-top: var(--space-3);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(180px, 1.4fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(180px, 1.5fr);
   gap: var(--space-3);
 }
 
@@ -189,6 +189,10 @@
 
 .metric-value--gold {
   color: var(--accent-gold-bright);
+}
+
+.metric-value--owned {
+  color: #79cce6;
 }
 
 .metric-value small {
@@ -247,7 +251,7 @@
   }
 
   .header-metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .mastery-bar-wrap {

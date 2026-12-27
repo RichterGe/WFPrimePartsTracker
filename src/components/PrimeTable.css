@@ -49,8 +49,32 @@
   box-shadow: inset 3px 0 0 var(--accent-gold);
 }
 
+.prime-table tr.table-row--owned td:first-child {
+  box-shadow: inset 3px 0 0 #66b8d6;
+}
+
+.prime-table tr.table-row--owned .table-parts-cell {
+  opacity: 0.72;
+}
+
 .prime-table tr.table-row--mastered {
   opacity: 0.72;
+}
+
+.table-owned-tag {
+  color: #79cce6;
+  font-weight: 500;
+}
+
+.btn-owned-active {
+  border-color: var(--status-resurgence-border);
+  background: var(--status-resurgence-bg);
+  color: #79cce6;
+}
+
+.btn-owned-active:hover {
+  border-color: #79cce6;
+  background: rgba(121, 204, 230, 0.16);
 }
 
 .prime-table tr.table-group-row td {

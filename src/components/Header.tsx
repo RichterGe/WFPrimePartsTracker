@@ -177,6 +177,18 @@ export function Header({
               {masteredCount} <small>/ {totalItems}</small>
             </span>
           </div>
+          <div className="metric-item">
+            <span className="metric-label">Owned</span>
+            <span
+              className={`metric-value${
+                (isPrimes ? primeSummary.ownedCount : (equipmentSummary?.ownedCount ?? 0)) > 0
+                  ? ' metric-value--owned'
+                  : ''
+              }`}
+            >
+              {isPrimes ? primeSummary.ownedCount : (equipmentSummary?.ownedCount ?? 0)}
+            </span>
+          </div>
           {isPrimes ? (
             <div className="metric-item">
               <span className="metric-label">Ready to Build</span>

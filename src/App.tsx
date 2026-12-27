@@ -22,6 +22,7 @@ import {
   setPartCount,
   setPreferences,
   toggleItemMastered,
+  toggleItemOwned,
   togglePartOwned,
   toggleTrackedEquipment,
   type CraftableItem,
@@ -181,8 +182,20 @@ export function App() {
   const handleCraftItem = useCallback(
     (item: CraftableItem & { name: string }) => {
       setState((prev) => {
-        pushUndo(`Crafted ${item.name}`, prev);
+        pushUndo(`Crafted ${item.name} (Owned)`, prev);
         return craftItem(prev, item);
+      });
+    },
+    [pushUndo],
+  );
+
+  const handleToggleOwned = useCallback(
+    (item: { id: string; name: string }) => {
+      setState((prev) => {
+        const rec = prev.completedItems[item.id];
+        const wasOwned = Boolean(rec?.crafted) && !rec?.mastered;
+        pushUndo(`${wasOwned ? 'Unmarked owned:' : 'Marked owned:'} ${item.name}`, prev);
+        return toggleItemOwned(prev, item.id);
       });
     },
     [pushUndo],
@@ -277,6 +290,7 @@ export function App() {
         : {
             totalItems: 0,
             masteredCount: 0,
+            ownedCount: 0,
             readyCount: 0,
             partsNeededCount: 0,
             unmasteredItemsCount: 0,
@@ -393,9 +407,11 @@ export function App() {
                     <div className="state-panel">
                       <h2>No matching Prime sets</h2>
                       <p>
-                        {primeFilters.status === 'mastered' && primeSummary.masteredCount === 0
-                          ? 'You haven’t marked any Prime equipment as mastered yet.'
-                          : 'Try clearing your search or loosening the status and availability filters.'}
+                        {primeFilters.status === 'owned' && primeSummary.ownedCount === 0
+                          ? 'No Prime equipment is currently marked as Owned (To Level).'
+                          : primeFilters.status === 'mastered' && primeSummary.masteredCount === 0
+                            ? 'You haven’t marked any Prime equipment as mastered yet.'
+                            : 'Try clearing your search or loosening the status and availability filters.'}
                       </p>
                       {hasActivePrimeFilters && (
                         <button
@@ -417,6 +433,7 @@ export function App() {
                       onCyclePart={handleCyclePart}
                       onDecrementPart={handleDecrementPart}
                       onCraftItem={handleCraftItem}
+                      onToggleOwned={handleToggleOwned}
                       onToggleMastered={handleToggleMastered}
                     />
                   ) : activePrimeGrouping ? (
@@ -439,6 +456,7 @@ export function App() {
                                 onTogglePart={handleTogglePart}
                                 onSetPartCount={handleSetPartCount}
                                 onCraftItem={handleCraftItem}
+                                onToggleOwned={handleToggleOwned}
                                 onToggleMastered={handleToggleMastered}
                                 onJumpToItem={handleJumpToItem}
                               />
@@ -460,6 +478,7 @@ export function App() {
                           onTogglePart={handleTogglePart}
                           onSetPartCount={handleSetPartCount}
                           onCraftItem={handleCraftItem}
+                          onToggleOwned={handleToggleOwned}
                           onToggleMastered={handleToggleMastered}
                           onJumpToItem={handleJumpToItem}
                         />
@@ -522,11 +541,14 @@ export function App() {
                       <p>
                         {equipmentFilters.status === 'tracked' &&
                         (equipmentSummary?.trackedCount ?? 0) === 0
-                          ? 'Star any item in Unmastered view to build your quick tracking list.'
-                          : equipmentFilters.status === 'mastered' &&
-                              (equipmentSummary?.masteredCount ?? 0) === 0
-                            ? 'You haven’t marked any non-Prime equipment as mastered yet.'
-                            : 'Try clearing your search or loosening the status and source filters.'}
+                          ? 'Star any item in Need to Farm view to build your quick tracking list.'
+                          : equipmentFilters.status === 'owned' &&
+                              (equipmentSummary?.ownedCount ?? 0) === 0
+                            ? 'No equipment is currently marked as Owned (To Level).'
+                            : equipmentFilters.status === 'mastered' &&
+                                (equipmentSummary?.masteredCount ?? 0) === 0
+                              ? 'You haven’t marked any non-Prime equipment as mastered yet.'
+                              : 'Try clearing your search or loosening the status and source filters.'}
                       </p>
                       {hasActiveEquipmentFilters && (
                         <button
@@ -547,6 +569,7 @@ export function App() {
                       onDecrementPart={handleDecrementPart}
                       onToggleTracked={handleToggleTrackedEquipment}
                       onCraftItem={handleCraftItem}
+                      onToggleOwned={handleToggleOwned}
                       onToggleMastered={handleToggleMastered}
                     />
                   )}

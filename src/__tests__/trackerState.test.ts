@@ -12,6 +12,7 @@ import {
   setPreferences,
   STORAGE_KEY,
   toggleItemMastered,
+  toggleItemOwned,
   togglePartOwned,
 } from '../state/storage';
 import type { Catalog, PrimeItem } from '../types/catalog';
@@ -73,15 +74,26 @@ describe('tracker storage and state reducers', () => {
 
     state = craftItem(state, SAMPLE_ITEM);
     expect(state.ownedParts.barrel).toBe(1); // keeps 1 spare
-    expect(state.completedItems['baruuk-prime']).toEqual({ crafted: true, mastered: true });
+    expect(state.completedItems['baruuk-prime']).toEqual({ crafted: true });
   });
 
-  it('toggles mastered state cleanly', () => {
+  it('toggles owned and mastered states linearly', () => {
     let state = createEmptyTrackerState();
-    state = toggleItemMastered(state, 'baruuk-prime');
-    expect(state.completedItems['baruuk-prime']?.mastered).toBe(true);
+    state = toggleItemOwned(state, 'baruuk-prime');
+    expect(state.completedItems['baruuk-prime']).toEqual({ crafted: true });
 
+    state = toggleItemOwned(state, 'baruuk-prime');
+    expect(state.completedItems['baruuk-prime']).toBeUndefined();
+
+    state = toggleItemOwned(state, 'baruuk-prime');
     state = toggleItemMastered(state, 'baruuk-prime');
+    expect(state.completedItems['baruuk-prime']).toEqual({ crafted: true, mastered: true });
+
+    // Unmastering steps back cleanly to Owned; toggling Owned clears it completely
+    state = toggleItemMastered(state, 'baruuk-prime');
+    expect(state.completedItems['baruuk-prime']).toEqual({ crafted: true });
+
+    state = toggleItemOwned(state, 'baruuk-prime');
     expect(state.completedItems['baruuk-prime']).toBeUndefined();
   });
 

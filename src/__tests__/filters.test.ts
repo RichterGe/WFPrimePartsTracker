@@ -7,7 +7,7 @@ import {
   groupItemsByCategory,
   isNonStandardDucats,
 } from '../lib/filters';
-import { createEmptyTrackerState, setPartCount, toggleItemMastered } from '../state/storage';
+import { createEmptyTrackerState, setPartCount, toggleItemMastered, toggleItemOwned } from '../state/storage';
 import type { PrimeItem, RelicInfo } from '../types/catalog';
 
 const RELICS: Record<string, RelicInfo> = {
@@ -167,8 +167,38 @@ describe('filters and sorting', () => {
     expect(getOverallSummary(ITEMS, state)).toEqual({
       totalItems: 3,
       masteredCount: 1,
+      ownedCount: 0,
       readyCount: 1,
       partsNeededCount: 2,
+      unmasteredItemsCount: 2,
+    });
+
+    // Marking Baruuk Prime as Owned hides it from Need Parts and shows it in Owned (To Level)
+    state = toggleItemOwned(state, 'baruuk');
+    expect(
+      filterAndSortItems(ITEMS, RELICS, state, {
+        search: '',
+        category: 'All',
+        status: 'need',
+        availability: 'all',
+        sort: 'name',
+      }).map((i) => i.name),
+    ).toEqual(['Corufell Prime']);
+    expect(
+      filterAndSortItems(ITEMS, RELICS, state, {
+        search: '',
+        category: 'All',
+        status: 'owned',
+        availability: 'all',
+        sort: 'name',
+      }).map((i) => i.name),
+    ).toEqual(['Baruuk Prime']);
+    expect(getOverallSummary(ITEMS, state)).toEqual({
+      totalItems: 3,
+      masteredCount: 1,
+      ownedCount: 1,
+      readyCount: 1,
+      partsNeededCount: 0,
       unmasteredItemsCount: 2,
     });
   });

@@ -14,6 +14,7 @@ interface PrimeCardProps {
   onTogglePart: (partId: string, required: number) => void;
   onSetPartCount: (partId: string, count: number) => void;
   onCraftItem: (item: PrimeItem) => void;
+  onToggleOwned: (item: PrimeItem) => void;
   onToggleMastered: (item: PrimeItem) => void;
   onJumpToItem: (itemId: string) => void;
 }
@@ -235,6 +236,7 @@ export function PrimeCard({
   onTogglePart,
   onSetPartCount,
   onCraftItem,
+  onToggleOwned,
   onToggleMastered,
   onJumpToItem,
 }: PrimeCardProps) {
@@ -249,6 +251,7 @@ export function PrimeCard({
       className={[
         'prime-card',
         progress.isReadyToBuild ? 'prime-card--ready' : '',
+        progress.isOwned ? 'prime-card--owned' : '',
         progress.isMastered ? 'prime-card--mastered' : '',
         isHighlighted ? 'highlight-flash' : '',
       ]
@@ -292,6 +295,9 @@ export function PrimeCard({
             {progress.isReadyToBuild && (
               <span className="status-badge status-badge--ready">Ready</span>
             )}
+            {progress.isOwned && (
+              <span className="status-badge status-badge--owned">Owned</span>
+            )}
           </div>
         </div>
       </div>
@@ -299,7 +305,7 @@ export function PrimeCard({
       <div className="prime-progress-track" aria-hidden="true">
         <div
           className={`prime-progress-fill${progress.isMastered ? ' prime-progress-fill--done' : ''}`}
-          style={{ width: `${progress.isMastered ? 100 : pct}%` }}
+          style={{ width: `${progress.isMastered || progress.isOwned ? 100 : pct}%` }}
         />
       </div>
 
@@ -322,30 +328,43 @@ export function PrimeCard({
         <span className="footer-left-hint">
           {progress.isMastered
             ? 'Mastered'
-            : progress.isReadyToBuild
-              ? 'All parts collected'
-              : totalDucats > 0
-                ? `${totalDucats}d set value`
-                : 'Mission drop'}
+            : progress.isOwned
+              ? 'Owned · To level'
+              : progress.isReadyToBuild
+                ? 'All parts collected'
+                : totalDucats > 0
+                  ? `${totalDucats}d set value`
+                  : 'Mission drop'}
         </span>
 
         <div className="footer-actions">
-          {progress.isReadyToBuild && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => onCraftItem(item)}
-            >
-              Craft &amp; Master
-            </button>
-          )}
+          {!progress.isMastered &&
+            (progress.isReadyToBuild ? (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                title="Consume parts and mark as Owned (To Level)"
+                onClick={() => onCraftItem(item)}
+              >
+                Craft
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`btn btn-sm${progress.isOwned ? ' btn-owned-active' : ''}`}
+                aria-pressed={progress.isOwned}
+                onClick={() => onToggleOwned(item)}
+              >
+                {progress.isOwned ? 'Owned' : 'Own'}
+              </button>
+            ))}
           <button
             type="button"
-            className="btn btn-sm"
+            className={`btn btn-sm${progress.isOwned ? ' btn-primary' : ''}`}
             aria-pressed={progress.isMastered}
             onClick={() => onToggleMastered(item)}
           >
-            {progress.isMastered ? 'Unmaster' : 'Mark Mastered'}
+            {progress.isMastered ? 'Unmaster' : 'Master'}
           </button>
         </div>
       </div>

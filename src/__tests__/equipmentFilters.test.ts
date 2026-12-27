@@ -123,13 +123,43 @@ describe('equipment filters, grouping, and tracking', () => {
     expect(getEquipmentSummary(ITEMS, state)).toEqual({
       totalItems: 4,
       masteredCount: 1,
+      ownedCount: 0,
       trackedCount: 1,
       readyCount: 0,
       partsNeededCount: 2,
     });
 
-    // Generalized craftItem works on non-Prime multi-part items
+    // Generalized craftItem marks non-Prime multi-part items as Owned (To Level), not Mastered
     state = craftItem(state, ITEMS[0]);
-    expect(state.completedItems.qorvex?.mastered).toBe(true);
+    expect(state.completedItems.qorvex).toEqual({ crafted: true });
+    expect(state.completedItems.qorvex?.mastered).toBeUndefined();
+
+    // Owned items are hidden from 'need' and shown in 'owned'
+    const ownedOnly = filterAndSortEquipment(ITEMS, state, {
+      search: '',
+      category: 'All',
+      status: 'owned',
+      source: 'all',
+      sort: 'name',
+    });
+    expect(ownedOnly.map((i) => i.name)).toEqual(['Qorvex']);
+
+    const needOnly = filterAndSortEquipment(ITEMS, state, {
+      search: '',
+      category: 'All',
+      status: 'need',
+      source: 'all',
+      sort: 'name',
+    });
+    expect(needOnly.map((i) => i.name)).toEqual(['Kuva Sobek', 'Voidrig']);
+
+    expect(getEquipmentSummary(ITEMS, state)).toEqual({
+      totalItems: 4,
+      masteredCount: 1,
+      ownedCount: 1,
+      trackedCount: 1,
+      readyCount: 0,
+      partsNeededCount: 0,
+    });
   });
 });

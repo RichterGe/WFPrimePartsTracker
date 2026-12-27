@@ -44,7 +44,7 @@ export type CategoryFilter =
   | 'Archwing'
   | 'Companions';
 
-export type StatusFilter = 'need' | 'missing' | 'ready' | 'almost' | 'mastered' | 'all';
+export type StatusFilter = 'need' | 'missing' | 'ready' | 'almost' | 'owned' | 'mastered' | 'all';
 
 export type AvailabilityFilter = 'all' | 'farmable' | 'unvaulted' | 'resurgence' | 'vaulted';
 

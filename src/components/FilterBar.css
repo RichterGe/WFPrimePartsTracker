@@ -59,6 +59,11 @@
   background: var(--bg-interactive);
 }
 
+.search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .search-clear {
   position: absolute;
   right: 0.35rem;

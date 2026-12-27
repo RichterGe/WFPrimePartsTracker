@@ -72,6 +72,7 @@ export interface ItemProgress {
   missingCount: number;
   completionRatio: number;
   isReadyToBuild: boolean;
+  isOwned: boolean;
   isMastered: boolean;
   isCrafted: boolean;
 }
@@ -88,7 +89,8 @@ export function getItemProgress(item: PrimeItem, state: TrackerState): ItemProgr
   const completed = state.completedItems[item.id];
   const isMastered = Boolean(completed?.mastered);
   const isCrafted = Boolean(completed?.crafted);
-  const isReadyToBuild = totalRequired > 0 && missingCount === 0 && !isMastered;
+  const isOwned = isCrafted && !isMastered;
+  const isReadyToBuild = totalRequired > 0 && missingCount === 0 && !isMastered && !isOwned;
   const completionRatio = totalRequired > 0 ? ownedRequired / totalRequired : 0;
 
   return {
@@ -97,6 +99,7 @@ export function getItemProgress(item: PrimeItem, state: TrackerState): ItemProgr
     missingCount,
     completionRatio,
     isReadyToBuild,
+    isOwned,
     isMastered,
     isCrafted,
   };
@@ -105,6 +108,7 @@ export function getItemProgress(item: PrimeItem, state: TrackerState): ItemProgr
 export interface OverallSummary {
   totalItems: number;
   masteredCount: number;
+  ownedCount: number;
   readyCount: number;
   partsNeededCount: number;
   unmasteredItemsCount: number;
@@ -112,6 +116,7 @@ export interface OverallSummary {
 
 export function getOverallSummary(items: PrimeItem[], state: TrackerState): OverallSummary {
   let masteredCount = 0;
+  let ownedCount = 0;
   let readyCount = 0;
   let partsNeededCount = 0;
   let unmasteredItemsCount = 0;
@@ -123,6 +128,10 @@ export function getOverallSummary(items: PrimeItem[], state: TrackerState): Over
       continue;
     }
     unmasteredItemsCount++;
+    if (prog.isOwned) {
+      ownedCount++;
+      continue;
+    }
     if (prog.isReadyToBuild) {
       readyCount++;
     } else {
@@ -133,6 +142,7 @@ export function getOverallSummary(items: PrimeItem[], state: TrackerState): Over
   return {
     totalItems: items.length,
     masteredCount,
+    ownedCount,
     readyCount,
     partsNeededCount,
     unmasteredItemsCount,
@@ -178,16 +188,19 @@ export function filterAndSortItems(
     const prog = getItemProgress(item, state);
     switch (options.status) {
       case 'need':
-        if (prog.isMastered) return false;
+        if (prog.isMastered || prog.isOwned) return false;
         break;
       case 'missing':
-        if (prog.isMastered || prog.missingCount === 0) return false;
+        if (prog.isMastered || prog.isOwned || prog.missingCount === 0) return false;
         break;
       case 'ready':
         if (!prog.isReadyToBuild) return false;
         break;
       case 'almost':
-        if (prog.isMastered || prog.missingCount !== 1) return false;
+        if (prog.isMastered || prog.isOwned || prog.missingCount !== 1) return false;
+        break;
+      case 'owned':
+        if (!prog.isOwned) return false;
         break;
       case 'mastered':
         if (!prog.isMastered) return false;
@@ -228,9 +241,12 @@ export function filterAndSortItems(
         if (progA.isReadyToBuild !== progB.isReadyToBuild) {
           return progA.isReadyToBuild ? -1 : 1;
         }
-        // Mastered sink to the bottom when viewing 'all'
+        // Mastered sink to the bottom, Owned right above Mastered when viewing 'all'
         if (progA.isMastered !== progB.isMastered) {
           return progA.isMastered ? 1 : -1;
+        }
+        if (progA.isOwned !== progB.isOwned) {
+          return progA.isOwned ? 1 : -1;
         }
         if (progB.completionRatio !== progA.completionRatio) {
           return progB.completionRatio - progA.completionRatio;

@@ -68,7 +68,7 @@ export type EquipmentCategoryGroup =
 
 export type EquipmentCategoryFilter = 'All' | EquipmentCategoryGroup;
 
-export type EquipmentStatusFilter = 'need' | 'tracked' | 'mastered' | 'all';
+export type EquipmentStatusFilter = 'need' | 'tracked' | 'owned' | 'mastered' | 'all';
 
 export type EquipmentSourceFilter = 'all' | EquipmentSourceTag;
 

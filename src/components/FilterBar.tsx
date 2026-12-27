@@ -97,10 +97,11 @@ export function FilterBar({
             value={filters.status}
             onChange={(e) => onChangeFilters({ status: e.target.value as StatusFilter })}
           >
-            <option value="need">Unmastered (All)</option>
+            <option value="need">Need Parts</option>
             <option value="missing">Missing Parts</option>
             <option value="almost">1 Part Away</option>
             <option value="ready">Ready to Build</option>
+            <option value="owned">Owned (To Level)</option>
             <option value="mastered">Mastered</option>
             <option value="all">All Statuses</option>
           </select>

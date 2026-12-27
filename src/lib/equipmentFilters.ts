@@ -72,6 +72,7 @@ export interface EquipmentProgress {
   missingCount: number;
   completionRatio: number;
   isReadyToBuild: boolean;
+  isOwned: boolean;
   isMastered: boolean;
   isTracked: boolean;
 }
@@ -85,9 +86,11 @@ export function getEquipmentProgress(item: EquipmentItem, state: TrackerState): 
     ownedRequired += Math.min(owned, part.required);
   }
   const missingCount = Math.max(0, totalRequired - ownedRequired);
-  const isMastered = Boolean(state.completedItems[item.id]?.mastered);
+  const completed = state.completedItems[item.id];
+  const isMastered = Boolean(completed?.mastered);
+  const isOwned = Boolean(completed?.crafted) && !isMastered;
   const isTracked = Boolean(state.trackedEquipment?.[item.id]);
-  const isReadyToBuild = totalRequired > 0 && missingCount === 0 && !isMastered;
+  const isReadyToBuild = totalRequired > 0 && missingCount === 0 && !isMastered && !isOwned;
   const completionRatio = totalRequired > 0 ? ownedRequired / totalRequired : isMastered ? 1 : 0;
 
   return {
@@ -96,6 +99,7 @@ export function getEquipmentProgress(item: EquipmentItem, state: TrackerState): 
     missingCount,
     completionRatio,
     isReadyToBuild,
+    isOwned,
     isMastered,
     isTracked,
   };
@@ -104,6 +108,7 @@ export function getEquipmentProgress(item: EquipmentItem, state: TrackerState): 
 export interface EquipmentSummary {
   totalItems: number;
   masteredCount: number;
+  ownedCount: number;
   trackedCount: number;
   readyCount: number;
   partsNeededCount: number;
@@ -111,6 +116,7 @@ export interface EquipmentSummary {
 
 export function getEquipmentSummary(items: EquipmentItem[], state: TrackerState): EquipmentSummary {
   let masteredCount = 0;
+  let ownedCount = 0;
   let trackedCount = 0;
   let readyCount = 0;
   let partsNeededCount = 0;
@@ -122,6 +128,10 @@ export function getEquipmentSummary(items: EquipmentItem[], state: TrackerState)
       continue;
     }
     if (prog.isTracked) trackedCount++;
+    if (prog.isOwned) {
+      ownedCount++;
+      continue;
+    }
     if (prog.isReadyToBuild) readyCount++;
     else partsNeededCount += prog.missingCount;
   }
@@ -129,6 +139,7 @@ export function getEquipmentSummary(items: EquipmentItem[], state: TrackerState)
   return {
     totalItems: items.length,
     masteredCount,
+    ownedCount,
     trackedCount,
     readyCount,
     partsNeededCount,
@@ -169,10 +180,13 @@ export function filterAndSortEquipment(
     const prog = getEquipmentProgress(item, state);
     switch (options.status) {
       case 'need':
-        if (prog.isMastered) return false;
+        if (prog.isMastered || prog.isOwned) return false;
         break;
       case 'tracked':
         if (!prog.isTracked || prog.isMastered) return false;
+        break;
+      case 'owned':
+        if (!prog.isOwned) return false;
         break;
       case 'mastered':
         if (!prog.isMastered) return false;
@@ -204,6 +218,9 @@ export function filterAndSortEquipment(
         }
         if (progA.isMastered !== progB.isMastered) {
           return progA.isMastered ? 1 : -1;
+        }
+        if (progA.isOwned !== progB.isOwned) {
+          return progA.isOwned ? 1 : -1;
         }
         if (progB.completionRatio !== progA.completionRatio) {
           return progB.completionRatio - progA.completionRatio;

@@ -157,6 +157,23 @@ export function decrementPartOwned(state: TrackerState, partId: string): Tracker
   return setPartCount(state, partId, Math.max(0, current - 1));
 }
 
+export function toggleItemOwned(state: TrackerState, itemId: string): TrackerState {
+  const prev = state.completedItems[itemId] ?? {};
+  const wasOwned = Boolean(prev.crafted) && !prev.mastered;
+  const nextCompleted = { ...state.completedItems };
+  if (wasOwned) {
+    delete nextCompleted[itemId];
+  } else {
+    nextCompleted[itemId] = {
+      crafted: true,
+    };
+  }
+  return touch({
+    ...state,
+    completedItems: nextCompleted,
+  });
+}
+
 export function toggleItemMastered(state: TrackerState, itemId: string): TrackerState {
   const prev = state.completedItems[itemId] ?? {};
   const nextMastered = !prev.mastered;
@@ -213,7 +230,6 @@ export function craftItem(state: TrackerState, item: CraftableItem): TrackerStat
       ...state.completedItems,
       [item.id]: {
         crafted: true,
-        mastered: true,
       },
     },
   });

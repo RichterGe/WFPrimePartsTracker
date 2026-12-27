@@ -92,8 +92,9 @@ export function EquipmentFilterBar({
             value={filters.status}
             onChange={(e) => onChangeFilters({ status: e.target.value as EquipmentStatusFilter })}
           >
-            <option value="need">Unmastered (All)</option>
+            <option value="need">Need to Farm</option>
             <option value="tracked">★ Tracked Only</option>
+            <option value="owned">Owned (To Level)</option>
             <option value="mastered">Mastered</option>
             <option value="all">All Statuses</option>
           </select>

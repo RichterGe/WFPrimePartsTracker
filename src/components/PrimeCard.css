@@ -17,12 +17,22 @@
   border-color: var(--border-gold);
 }
 
+.prime-card--owned {
+  border-color: var(--status-resurgence-border);
+}
+
 .prime-card--mastered {
   opacity: 0.78;
 }
 
 .prime-card--mastered:hover {
   opacity: 1;
+}
+
+.status-badge--owned {
+  color: #79cce6;
+  background: var(--status-resurgence-bg);
+  border: 1px solid var(--status-resurgence-border);
 }
 
 .prime-card-header {

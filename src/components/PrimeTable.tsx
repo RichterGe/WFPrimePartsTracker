@@ -21,6 +21,7 @@ interface PrimeTableProps {
   onCyclePart: (partId: string, required: number) => void;
   onDecrementPart: (partId: string) => void;
   onCraftItem: (item: PrimeItem) => void;
+  onToggleOwned: (item: PrimeItem) => void;
   onToggleMastered: (item: PrimeItem) => void;
 }
 
@@ -319,6 +320,7 @@ export function PrimeTable({
   onCyclePart,
   onDecrementPart,
   onCraftItem,
+  onToggleOwned,
   onToggleMastered,
 }: PrimeTableProps) {
   const groups = groupByCategory
@@ -358,6 +360,7 @@ export function PrimeTable({
                     key={item.id}
                     className={[
                       prog.isReadyToBuild ? 'table-row--ready' : '',
+                      prog.isOwned ? 'table-row--owned' : '',
                       prog.isMastered ? 'table-row--mastered' : '',
                     ]
                       .filter(Boolean)
@@ -378,6 +381,12 @@ export function PrimeTable({
                             <span className={`table-avail--${item.availability}`}>
                               {AVAILABILITY_LABEL[item.availability]}
                             </span>
+                            {prog.isOwned && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="table-owned-tag">Owned</span>
+                              </>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -399,42 +408,64 @@ export function PrimeTable({
                     </td>
                     <td>
                       <div className="table-relics-cell">
-                        {missingRelics.slice(0, 4).map(({ relicRef, partDrops }) => (
-                          <RelicChip
-                            key={relicRef.relicId}
-                            relicRef={relicRef}
-                            relic={relics[relicRef.relicId]}
-                            partDrops={partDrops}
-                          />
-                        ))}
-                        {missingRelics.length > 4 && (
-                          <span className="table-no-relics">+{missingRelics.length - 4}</span>
-                        )}
-                        {missingRelics.length === 0 && (
-                          <span className="table-no-relics">
-                            {prog.missingCount === 0
-                              ? 'Complete'
-                              : item.parts.some((p) => p.missionDrops.length > 0)
-                                ? 'Mission drops'
-                                : 'Vaulted only'}
-                          </span>
+                        {prog.isOwned ? (
+                          <span className="table-no-relics">Owned · To level</span>
+                        ) : (
+                          <>
+                            {missingRelics.slice(0, 4).map(({ relicRef, partDrops }) => (
+                              <RelicChip
+                                key={relicRef.relicId}
+                                relicRef={relicRef}
+                                relic={relics[relicRef.relicId]}
+                                partDrops={partDrops}
+                              />
+                            ))}
+                            {missingRelics.length > 4 && (
+                              <span className="table-no-relics">+{missingRelics.length - 4}</span>
+                            )}
+                            {missingRelics.length === 0 && (
+                              <span className="table-no-relics">
+                                {prog.missingCount === 0
+                                  ? 'Complete'
+                                  : item.parts.some((p) => p.missionDrops.length > 0)
+                                    ? 'Mission drops'
+                                    : 'Vaulted only'}
+                              </span>
+                            )}
+                          </>
                         )}
                       </div>
                     </td>
                     <td>
                       <div className="table-actions-cell">
-                        {prog.isReadyToBuild && (
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-sm"
-                            onClick={() => onCraftItem(item)}
-                          >
-                            Craft
-                          </button>
-                        )}
+                        {!prog.isMastered &&
+                          (prog.isReadyToBuild ? (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              title="Consume parts and mark as Owned (To Level)"
+                              onClick={() => onCraftItem(item)}
+                            >
+                              Craft
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className={`btn btn-sm${prog.isOwned ? ' btn-owned-active' : ''}`}
+                              aria-pressed={prog.isOwned}
+                              title={
+                                prog.isOwned
+                                  ? 'Owned (To Level) — click to unmark'
+                                  : 'Mark as Owned (hides from Need Parts)'
+                              }
+                              onClick={() => onToggleOwned(item)}
+                            >
+                              {prog.isOwned ? 'Owned' : 'Own'}
+                            </button>
+                          ))}
                         <button
                           type="button"
-                          className="btn btn-sm"
+                          className={`btn btn-sm${prog.isOwned ? ' btn-primary' : ''}`}
                           onClick={() => onToggleMastered(item)}
                         >
                           {prog.isMastered ? 'Unmaster' : 'Master'}
