@@ -250,24 +250,20 @@ export function ImportExportModal({
                 <summary>How to find your Account ID</summary>
                 <ol>
                   <li>
-                    <strong>PC (EE.log — easiest):</strong> Open{' '}
-                    <code>%LOCALAPPDATA%\Warframe\EE.log</code> (Windows) or{' '}
-                    <code>
-                      ~/.local/share/Steam/steamapps/compatdata/230410/pfx/drive_c/users/steamuser/AppData/Local/Warframe/EE.log
-                    </code>{' '}
-                    (Linux Steam; prefix with <code>~/.var/app/com.valvesoftware.Steam/</code> for
-                    Flatpak). Search for <code>Logged in &lt;YourName&gt;</code> and copy the
-                    24-char hex ID in parentheses right after.
-                  </li>
-                  <li>
-                    <strong>Any platform (browser cookie):</strong> Sign in at{' '}
+                    Sign in at{' '}
                     <a href="https://www.warframe.com/" target="_blank" rel="noreferrer">
                       warframe.com
-                    </a>
-                    , open DevTools (<code>F12</code>) → <strong>Application → Cookies</strong>{' '}
-                    (Chrome/Edge) or <strong>Storage → Cookies</strong> (Firefox) →{' '}
-                    <code>https://www.warframe.com</code>, and copy the <code>gid</code> value.
-                    (Don&apos;t share your cookies publicly.)
+                    </a>{' '}
+                    (works for any platform).
+                  </li>
+                  <li>
+                    Open DevTools (<code>F12</code>) → <strong>Application → Cookies</strong>{' '}
+                    (Chrome/Edge/Brave) or <strong>Storage → Cookies</strong> (Firefox) →{' '}
+                    <code>https://www.warframe.com</code>.
+                  </li>
+                  <li>
+                    Copy the 24-character hex value of the <code>gid</code> cookie. (Don&apos;t
+                    share your cookies publicly.)
                   </li>
                 </ol>
               </details>
