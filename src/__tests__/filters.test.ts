@@ -1,0 +1,168 @@
+import { describe, expect, it } from 'vitest';
+import { filterAndSortItems, getItemProgress, getOverallSummary } from '../lib/filters';
+import { createEmptyTrackerState, setPartCount, toggleItemMastered } from '../state/storage';
+import type { PrimeItem, RelicInfo } from '../types/catalog';
+
+const RELICS: Record<string, RelicInfo> = {
+  'Axi B9': {
+    id: 'Axi B9',
+    tier: 'Axi',
+    code: 'B9',
+    status: 'vaulted',
+    farmLocations: [],
+    rewards: [],
+  },
+  'Meso S16': {
+    id: 'Meso S16',
+    tier: 'Meso',
+    code: 'S16',
+    status: 'unvaulted',
+    farmLocations: [],
+    rewards: [],
+  },
+};
+
+const ITEMS: PrimeItem[] = [
+  {
+    id: 'baruuk',
+    name: 'Baruuk Prime',
+    category: 'Warframes',
+    type: 'Warframe',
+    masteryReq: 0,
+    releaseDate: '2022-12-14',
+    imageName: null,
+    availability: 'vaulted',
+    parts: [
+      {
+        id: 'baruuk-bp',
+        name: 'Blueprint',
+        required: 1,
+        ducats: 100,
+        rarity: 'Rare',
+        availability: 'vaulted',
+        relics: [{ relicId: 'Axi B9', rarity: 'Rare', intactChance: 2, radiantChance: 10 }],
+        missionDrops: [],
+      },
+      {
+        id: 'baruuk-sys',
+        name: 'Systems',
+        required: 1,
+        ducats: 15,
+        rarity: 'Common',
+        availability: 'vaulted',
+        relics: [],
+        missionDrops: [],
+      },
+    ],
+  },
+  {
+    id: 'corufell',
+    name: 'Corufell Prime',
+    category: 'Melee',
+    type: 'Melee',
+    masteryReq: 10,
+    releaseDate: '2026-08-01',
+    imageName: null,
+    availability: 'unvaulted',
+    parts: [
+      {
+        id: 'corufell-bp',
+        name: 'Blueprint',
+        required: 1,
+        ducats: 15,
+        rarity: 'Common',
+        availability: 'unvaulted',
+        relics: [{ relicId: 'Meso S16', rarity: 'Common', intactChance: 25.33, radiantChance: 16.67 }],
+        missionDrops: [],
+      },
+    ],
+  },
+  {
+    id: 'nautilus',
+    name: 'Nautilus Prime',
+    category: 'Sentinels',
+    type: 'Sentinel',
+    masteryReq: 0,
+    releaseDate: '2024-08-21',
+    imageName: null,
+    availability: 'resurgence',
+    parts: [
+      {
+        id: 'nautilus-bp',
+        name: 'Blueprint',
+        required: 1,
+        ducats: 45,
+        rarity: 'Uncommon',
+        availability: 'resurgence',
+        relics: [],
+        missionDrops: [],
+      },
+    ],
+  },
+];
+
+describe('filters and sorting', () => {
+  it('searches by item name, part name, and relic ID', () => {
+    const state = createEmptyTrackerState();
+
+    const byRelic = filterAndSortItems(ITEMS, RELICS, state, {
+      search: 'axi b9',
+      category: 'All',
+      status: 'all',
+      availability: 'all',
+      sort: 'name',
+    });
+    expect(byRelic.map((i) => i.name)).toEqual(['Baruuk Prime']);
+
+    const byPart = filterAndSortItems(ITEMS, RELICS, state, {
+      search: 'systems',
+      category: 'All',
+      status: 'all',
+      availability: 'all',
+      sort: 'name',
+    });
+    expect(byPart.map((i) => i.name)).toEqual(['Baruuk Prime']);
+  });
+
+  it('filters by category group, status, and availability', () => {
+    let state = createEmptyTrackerState();
+    state = setPartCount(state, 'corufell-bp', 1); // Ready to Build
+    state = toggleItemMastered(state, 'nautilus');
+
+    const ready = filterAndSortItems(ITEMS, RELICS, state, {
+      search: '',
+      category: 'All',
+      status: 'ready',
+      availability: 'all',
+      sort: 'closest',
+    });
+    expect(ready.map((i) => i.name)).toEqual(['Corufell Prime']);
+
+    const unmastered = filterAndSortItems(ITEMS, RELICS, state, {
+      search: '',
+      category: 'All',
+      status: 'need',
+      availability: 'all',
+      sort: 'closest',
+    });
+    expect(unmastered.map((i) => i.name)).toEqual(['Corufell Prime', 'Baruuk Prime']);
+
+    const companions = filterAndSortItems(ITEMS, RELICS, state, {
+      search: '',
+      category: 'Companions',
+      status: 'all',
+      availability: 'resurgence',
+      sort: 'name',
+    });
+    expect(companions.map((i) => i.name)).toEqual(['Nautilus Prime']);
+
+    expect(getItemProgress(ITEMS[1], state).isReadyToBuild).toBe(true);
+    expect(getOverallSummary(ITEMS, state)).toEqual({
+      totalItems: 3,
+      masteredCount: 1,
+      readyCount: 1,
+      partsNeededCount: 2,
+      unmasteredItemsCount: 2,
+    });
+  });
+});

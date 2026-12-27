@@ -1,0 +1,212 @@
+.relic-chip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.relic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-interactive);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-primary);
+  white-space: nowrap;
+  transition: border-color var(--transition-fast), background var(--transition-fast), opacity var(--transition-fast);
+}
+
+.relic-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-interactive-hover);
+}
+
+.relic-chip--unvaulted {
+  background: var(--status-unvaulted-bg);
+  border-color: var(--status-unvaulted-border);
+  color: #daf5e6;
+}
+
+.relic-chip--unvaulted:hover {
+  border-color: var(--status-unvaulted);
+}
+
+.relic-chip--resurgence {
+  background: var(--status-resurgence-bg);
+  border-color: var(--status-resurgence-border);
+  color: #daf1f9;
+}
+
+.relic-chip--resurgence:hover {
+  border-color: var(--status-resurgence);
+}
+
+.relic-chip--vaulted {
+  background: var(--status-vaulted-bg);
+  border-color: var(--status-vaulted-border);
+  color: var(--text-secondary);
+}
+
+.relic-chip--vaulted:hover {
+  color: var(--text-primary);
+  border-color: rgba(158, 166, 180, 0.45);
+}
+
+.relic-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.relic-dot--Common {
+  background: var(--rarity-common);
+}
+
+.relic-dot--Uncommon {
+  background: var(--rarity-uncommon);
+}
+
+.relic-dot--Rare {
+  background: var(--rarity-rare);
+}
+
+.relic-chip-tag {
+  font-family: var(--font-sans);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.78;
+}
+
+/* Popover / Tooltip */
+.relic-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 40;
+  width: 268px;
+  padding: 0.72rem 0.8rem;
+  border-radius: var(--radius-md);
+  background: #171a21;
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-popover);
+  pointer-events: auto;
+  text-align: left;
+  font-family: var(--font-sans);
+  animation: popover-in 120ms ease-out;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.relic-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 0.45rem;
+}
+
+.relic-popover-title {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.relic-popover-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+}
+
+.relic-popover-rarity {
+  font-weight: 600;
+}
+
+.relic-popover-rarity--Common {
+  color: var(--rarity-common);
+}
+
+.relic-popover-rarity--Uncommon {
+  color: var(--rarity-uncommon);
+}
+
+.relic-popover-rarity--Rare {
+  color: var(--rarity-rare);
+}
+
+.relic-popover-chances {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+}
+
+.relic-popover-farms {
+  margin-top: 0.45rem;
+  padding-top: 0.42rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.relic-popover-farms-title {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.28rem;
+}
+
+.relic-popover-farm-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.relic-popover-farm-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.relic-popover-farm-item span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.relic-popover-farm-item span:last-child {
+  font-family: var(--font-mono);
+  color: #6ad3a0;
+  flex-shrink: 0;
+}
+
+.relic-popover-note {
+  margin: 0.38rem 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}

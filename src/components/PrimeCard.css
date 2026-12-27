@@ -1,0 +1,403 @@
+.prime-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: visible;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.prime-card:hover {
+  border-color: var(--border-default);
+}
+
+.prime-card--ready {
+  border-color: var(--border-gold);
+}
+
+.prime-card--mastered {
+  opacity: 0.78;
+}
+
+.prime-card--mastered:hover {
+  opacity: 1;
+}
+
+.prime-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.prime-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 35%, rgba(212, 175, 106, 0.14), rgba(14, 16, 19, 0.9));
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.prime-thumb img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  display: block;
+}
+
+.prime-thumb-fallback {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  letter-spacing: 0.04em;
+}
+
+.prime-title-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.prime-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.prime-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prime-progress-num {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.prime-progress-num--ready {
+  color: var(--accent-gold-bright);
+}
+
+.prime-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.42rem;
+  margin-top: 0.22rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.prime-mr {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.prime-progress-track {
+  height: 3px;
+  margin-inline: var(--space-4);
+  background: var(--bg-interactive);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.prime-progress-fill {
+  height: 100%;
+  background: var(--accent-gold);
+  transition: width var(--transition-base);
+}
+
+.prime-progress-fill--done {
+  background: var(--status-unvaulted);
+}
+
+/* Part rows — hairline dividers, zero nested cards */
+.part-list {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0 var(--space-4);
+}
+
+.part-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+  padding: 0.62rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.part-row:first-child {
+  border-top: none;
+}
+
+.part-main {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+}
+
+.part-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-interactive);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+}
+
+.part-check:hover {
+  border-color: var(--accent-gold);
+}
+
+.part-check:active {
+  transform: scale(0.93);
+}
+
+.part-check--owned {
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: var(--text-inverse);
+}
+
+.part-check--partial {
+  background: var(--accent-gold-dim);
+  border-color: var(--accent-gold);
+  color: var(--accent-gold-bright);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.part-label-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+}
+
+.part-name {
+  font-size: 0.87rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part-row--owned .part-name {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: rgba(180, 176, 167, 0.35);
+}
+
+.part-req-badge {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent-gold-bright);
+  background: var(--accent-gold-dim);
+  padding: 0.08rem 0.35rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.part-right-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-shrink: 0;
+}
+
+.rarity-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.rarity-label--Common {
+  color: var(--rarity-common);
+  background: var(--rarity-common-bg);
+}
+
+.rarity-label--Uncommon {
+  color: var(--rarity-uncommon);
+  background: var(--rarity-uncommon-bg);
+}
+
+.rarity-label--Rare {
+  color: var(--rarity-rare);
+  background: var(--rarity-rare-bg);
+}
+
+.part-ducats {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* Quantity stepper for multi-copy parts or spare tracking */
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--bg-canvas-elevated);
+}
+
+.qty-btn {
+  width: 21px;
+  height: 21px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.qty-btn:hover:not(:disabled) {
+  background: var(--bg-interactive-hover);
+  color: var(--text-primary);
+}
+
+.qty-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.qty-value {
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
+  color: var(--text-primary);
+  padding: 0 0.32rem;
+  min-width: 28px;
+  text-align: center;
+}
+
+/* Relic row under each part */
+.part-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding-left: calc(22px + 0.58rem);
+}
+
+.expand-relics-btn {
+  height: 22px;
+  padding: 0 0.45rem;
+  border-radius: 5px;
+  border: 1px dashed var(--border-default);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.expand-relics-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-interactive);
+}
+
+.subitem-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border: none;
+  background: var(--bg-interactive);
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  padding: 0.16rem 0.5rem;
+  font-size: 0.73rem;
+  color: var(--accent-gold-bright);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.subitem-link:hover {
+  background: var(--accent-gold-dim);
+  border-color: var(--border-gold);
+}
+
+.mission-drop-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  background: var(--status-unvaulted-bg);
+  border: 1px solid var(--status-unvaulted-border);
+  font-size: 0.7rem;
+  color: #daf5e6;
+  max-width: 100%;
+}
+
+.mission-drop-tag span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.mission-drop-tag span:last-child {
+  font-family: var(--font-mono);
+  color: #6ad3a0;
+  flex-shrink: 0;
+}
+
+/* Card Footer Actions */
+.prime-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.62rem var(--space-4) var(--space-3);
+  margin-top: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.footer-left-hint {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

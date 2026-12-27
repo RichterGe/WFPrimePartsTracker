@@ -1,0 +1,50 @@
+export type ViewMode = 'cards' | 'compact';
+
+export interface CompletedItemRecord {
+  crafted?: boolean;
+  mastered?: boolean;
+}
+
+export interface TrackerPreferences {
+  showVaultedRelics: boolean;
+  viewMode: ViewMode;
+}
+
+export interface TrackerState {
+  version: 1;
+  updatedAt: string;
+  /** Map of PrimePart.id -> owned count (0 or omitted means not owned). */
+  ownedParts: Record<string, number>;
+  /** Map of PrimeItem.id -> completion flags. */
+  completedItems: Record<string, CompletedItemRecord>;
+  preferences: TrackerPreferences;
+}
+
+export interface UndoEntry {
+  id: string;
+  label: string;
+  snapshot: TrackerState;
+}
+
+export type CategoryFilter =
+  | 'All'
+  | 'Warframes'
+  | 'Primary'
+  | 'Secondary'
+  | 'Melee'
+  | 'Archwing'
+  | 'Companions';
+
+export type StatusFilter = 'need' | 'missing' | 'ready' | 'almost' | 'mastered' | 'all';
+
+export type AvailabilityFilter = 'all' | 'farmable' | 'unvaulted' | 'resurgence' | 'vaulted';
+
+export type SortOption = 'closest' | 'name' | 'newest' | 'category';
+
+export interface FilterOptions {
+  search: string;
+  category: CategoryFilter;
+  status: StatusFilter;
+  availability: AvailabilityFilter;
+  sort: SortOption;
+}
