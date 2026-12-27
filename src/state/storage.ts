@@ -58,12 +58,24 @@ function sanitizeTrackedEquipment(raw: unknown): Record<string, true> {
   return result;
 }
 
+const VALID_PLATFORMS = new Set(['pc', 'ps4', 'xb1', 'swi']);
+
 function sanitizePreferences(raw: unknown): TrackerPreferences {
   const rec = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const accountId =
+    typeof rec.warframeAccountId === 'string' && rec.warframeAccountId.trim().length > 0
+      ? rec.warframeAccountId.trim()
+      : undefined;
+  const platform =
+    typeof rec.warframePlatform === 'string' && VALID_PLATFORMS.has(rec.warframePlatform)
+      ? (rec.warframePlatform as TrackerPreferences['warframePlatform'])
+      : undefined;
   return {
     showVaultedRelics: Boolean(rec.showVaultedRelics),
     viewMode: rec.viewMode === 'cards' ? 'cards' : 'compact',
     groupByCategory: Boolean(rec.groupByCategory),
+    ...(accountId ? { warframeAccountId: accountId } : {}),
+    ...(platform ? { warframePlatform: platform } : {}),
   };
 }
 

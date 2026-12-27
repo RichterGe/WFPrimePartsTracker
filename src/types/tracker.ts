@@ -2,6 +2,8 @@ export type AppTab = 'primes' | 'equipment';
 
 export type ViewMode = 'cards' | 'compact';
 
+export type WarframePlatform = 'pc' | 'ps4' | 'xb1' | 'swi';
+
 export interface CompletedItemRecord {
   crafted?: boolean;
   mastered?: boolean;
@@ -11,6 +13,8 @@ export interface TrackerPreferences {
   showVaultedRelics: boolean;
   viewMode: ViewMode;
   groupByCategory: boolean;
+  warframeAccountId?: string;
+  warframePlatform?: WarframePlatform;
 }
 
 export interface TrackerState {

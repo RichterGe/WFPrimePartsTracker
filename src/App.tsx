@@ -28,7 +28,14 @@ import {
 } from './state/storage';
 import type { Catalog } from './types/catalog';
 import type { EquipmentCatalog, EquipmentFilterOptions, EquipmentItem } from './types/equipment';
-import type { AppTab, FilterOptions, TrackerState, UndoEntry, ViewMode } from './types/tracker';
+import type {
+  AppTab,
+  FilterOptions,
+  TrackerState,
+  UndoEntry,
+  ViewMode,
+  WarframePlatform,
+} from './types/tracker';
 
 const DEFAULT_PRIME_FILTERS: FilterOptions = {
   search: '',
@@ -108,10 +115,15 @@ export function App() {
   }, [fetchCatalog]);
 
   useEffect(() => {
-    if (activeTab === 'equipment' && !equipmentCatalog && !equipmentLoading && !equipmentError) {
+    if (
+      (activeTab === 'equipment' || importModalOpen) &&
+      !equipmentCatalog &&
+      !equipmentLoading &&
+      !equipmentError
+    ) {
       void fetchEquipmentCatalog();
     }
-  }, [activeTab, equipmentCatalog, equipmentLoading, equipmentError, fetchEquipmentCatalog]);
+  }, [activeTab, importModalOpen, equipmentCatalog, equipmentLoading, equipmentError, fetchEquipmentCatalog]);
 
   useEffect(() => {
     saveTrackerState(state);
@@ -202,6 +214,13 @@ export function App() {
   const handleToggleGroupByCategory = useCallback((groupByCategory: boolean) => {
     setState((prev) => setPreferences(prev, { groupByCategory }));
   }, []);
+
+  const handleSaveProfilePrefs = useCallback(
+    (prefs: { warframeAccountId?: string; warframePlatform?: WarframePlatform }) => {
+      setState((prev) => setPreferences(prev, prefs));
+    },
+    [],
+  );
 
   const handleImportState = useCallback(
     (nextState: TrackerState, label: string) => {
@@ -560,9 +579,12 @@ export function App() {
       {importModalOpen && catalog && (
         <ImportExportModal
           catalog={catalog}
+          equipmentCatalog={equipmentCatalog}
+          equipmentLoading={equipmentLoading}
           state={state}
           onClose={() => setImportModalOpen(false)}
           onImportState={handleImportState}
+          onSaveProfilePrefs={handleSaveProfilePrefs}
           onResetState={handleResetState}
         />
       )}

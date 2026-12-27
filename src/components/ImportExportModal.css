@@ -21,7 +21,7 @@
 
 .modal-panel {
   width: 100%;
-  max-width: 580px;
+  max-width: 600px;
   max-height: 90vh;
   overflow-y: auto;
   background: var(--bg-surface);
@@ -62,11 +62,40 @@
   color: var(--text-primary);
 }
 
+.modal-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-canvas-elevated);
+}
+
+.modal-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.65rem 0.8rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.modal-tab:hover {
+  color: var(--text-primary);
+}
+
+.modal-tab[aria-selected='true'] {
+  color: var(--accent-gold-bright);
+  border-bottom-color: var(--accent-gold);
+}
+
 .modal-body {
   padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
 .modal-section {
@@ -87,6 +116,27 @@
   color: var(--text-primary);
 }
 
+.modal-step-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modal-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-gold-dim);
+  border: 1px solid var(--border-gold);
+  color: var(--accent-gold-bright);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
 .modal-desc {
   margin: 0;
   font-size: 0.82rem;
@@ -103,6 +153,95 @@
   color: var(--accent-gold-bright);
 }
 
+.profile-id-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.profile-platform-select {
+  height: 36px;
+  padding: 0 1.85rem 0 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-canvas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b4b0a7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  appearance: none;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.profile-id-input {
+  flex: 1 1 220px;
+  height: 36px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.profile-id-input:focus,
+.profile-platform-select:focus {
+  outline: none;
+  border-color: var(--accent-gold);
+}
+
+.profile-help {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.profile-help summary {
+  cursor: pointer;
+  color: var(--accent-gold);
+  user-select: none;
+  padding-block: 2px;
+}
+
+.profile-help ol {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.profile-help code {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  background: var(--bg-interactive);
+  padding: 0.08rem 0.28rem;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+.profile-checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.profile-checkbox-row input {
+  accent-color: var(--accent-gold);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.profile-privacy-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
 .modal-actions-row {
   display: flex;
   flex-wrap: wrap;
@@ -112,7 +251,7 @@
 
 .import-textarea {
   width: 100%;
-  min-height: 132px;
+  min-height: 120px;
   padding: 0.7rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-default);
@@ -133,7 +272,7 @@
   padding: 0.65rem 0.8rem;
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .import-feedback--error {
@@ -146,6 +285,12 @@
   background: var(--status-unvaulted-bg);
   border: 1px solid var(--status-unvaulted-border);
   color: #daf5e6;
+}
+
+.import-feedback--warn {
+  background: rgba(212, 175, 106, 0.1);
+  border: 1px solid var(--border-gold);
+  color: #f3dfb5;
 }
 
 .danger-zone h3 {

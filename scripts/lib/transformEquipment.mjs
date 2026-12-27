@@ -23,7 +23,7 @@ export const EQUIPMENT_SOURCE_CATEGORIES = [
 ];
 
 const PRIME_NAME_RE = /\bPrime\b/;
-const ADVERSARY_RE = /^(Kuva|Tenet|Coda)\b/i;
+const ADVERSARY_RE = /(?:^(?:Kuva|Tenet|Coda)\b|\bCoda\b)/i;
 const VARIANT_RE = /\b(Vandal|Wraith|Prisma|Mara|Dex|Carmine)\b/i;
 const SYNDICATE_PREFIX_RE = /^(Rakta|Sancti|Secura|Synoid|Telos|Vaykor)\b/i;
 const SYNDICATE_DROP_RE =
@@ -76,7 +76,7 @@ export function classifyEquipmentSource(item, category, hasPartDrops, itemDrops)
   } else if (/^Tenet\b/i.test(name)) {
     tags.push('adversary');
     sourceLabel = 'Sister of Parvos';
-  } else if (/^Coda\b/i.test(name)) {
+  } else if (/\bCoda\b/i.test(name)) {
     tags.push('adversary');
     sourceLabel = 'Technocyte Coda';
   }
@@ -237,12 +237,16 @@ export function transformEquipmentCatalog({
         itemDrops,
       );
 
+      const maxLevelCap =
+        item.maxLevelCap === 40 || category === 'Necramech' ? 40 : undefined;
+
       const entry = {
         id: item.uniqueName,
         name: item.name,
         category,
         type: item.type || category,
         masteryReq: typeof item.masteryReq === 'number' ? item.masteryReq : 0,
+        ...(maxLevelCap ? { maxLevelCap } : {}),
         releaseDate: typeof item.releaseDate === 'string' ? item.releaseDate : null,
         imageName: typeof item.imageName === 'string' ? item.imageName : null,
         wikiUrl: makeWikiUrl(item),

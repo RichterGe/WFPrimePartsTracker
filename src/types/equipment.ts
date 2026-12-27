@@ -32,6 +32,8 @@ export interface EquipmentItem {
   category: EquipmentRawCategory;
   type: string;
   masteryReq: number;
+  /** Present and set to 40 for Kuva, Tenet, Coda, Paracesis, and Necramechs. */
+  maxLevelCap?: number;
   releaseDate: string | null;
   imageName: string | null;
   wikiUrl: string;
