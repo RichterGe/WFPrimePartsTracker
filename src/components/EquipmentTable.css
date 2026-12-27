@@ -1,0 +1,107 @@
+.eq-source-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.eq-source-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 0.5rem;
+  border-radius: 5px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas-elevated);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.eq-source-badge--adversary {
+  border-color: rgba(212, 175, 106, 0.3);
+  color: var(--accent-gold-bright);
+  background: rgba(212, 175, 106, 0.08);
+}
+
+.eq-source-badge--syndicate {
+  border-color: var(--status-resurgence-border);
+  color: #79cce6;
+  background: var(--status-resurgence-bg);
+}
+
+.eq-source-badge--variant {
+  border-color: rgba(185, 198, 212, 0.28);
+  color: #cbd6e2;
+  background: rgba(185, 198, 212, 0.09);
+}
+
+.eq-source-badge--drops {
+  border-color: var(--status-unvaulted-border);
+  color: #6ad3a0;
+  background: var(--status-unvaulted-bg);
+}
+
+.eq-source-badge--modular {
+  border-color: rgba(201, 140, 91, 0.32);
+  color: #e0ad82;
+  background: rgba(201, 140, 91, 0.1);
+}
+
+.eq-single-none {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.eq-wiki-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0.2rem 0.45rem;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.eq-wiki-link:hover {
+  color: var(--accent-gold-bright);
+  border-color: var(--border-subtle);
+  background: var(--bg-interactive);
+  text-decoration: none;
+}
+
+.eq-star-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-interactive);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.eq-star-btn:hover {
+  color: var(--accent-gold-bright);
+  border-color: var(--border-gold);
+}
+
+.eq-star-btn[aria-pressed='true'] {
+  color: var(--accent-gold-bright);
+  border-color: var(--border-gold);
+  background: var(--accent-gold-dim);
+}
+
+.eq-drop-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--status-unvaulted);
+  flex-shrink: 0;
+}

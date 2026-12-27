@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EquipmentFilterBar } from './components/EquipmentFilterBar';
+import { EquipmentTable } from './components/EquipmentTable';
 import { FilterBar } from './components/FilterBar';
 import { Header } from './components/Header';
 import { ImportExportModal } from './components/ImportExportModal';
 import { PrimeCard } from './components/PrimeCard';
 import { PrimeTable } from './components/PrimeTable';
 import { UndoToast } from './components/UndoToast';
+import {
+  filterAndSortEquipment,
+  getEquipmentSummary,
+} from './lib/equipmentFilters';
 import { filterAndSortItems, getOverallSummary, groupItemsByCategory } from './lib/filters';
 import {
   craftItem,
@@ -17,11 +23,14 @@ import {
   setPreferences,
   toggleItemMastered,
   togglePartOwned,
+  toggleTrackedEquipment,
+  type CraftableItem,
 } from './state/storage';
-import type { Catalog, PrimeItem } from './types/catalog';
-import type { FilterOptions, TrackerState, UndoEntry, ViewMode } from './types/tracker';
+import type { Catalog } from './types/catalog';
+import type { EquipmentCatalog, EquipmentFilterOptions, EquipmentItem } from './types/equipment';
+import type { AppTab, FilterOptions, TrackerState, UndoEntry, ViewMode } from './types/tracker';
 
-const DEFAULT_FILTERS: FilterOptions = {
+const DEFAULT_PRIME_FILTERS: FilterOptions = {
   search: '',
   category: 'All',
   status: 'need',
@@ -29,13 +38,29 @@ const DEFAULT_FILTERS: FilterOptions = {
   sort: 'name',
 };
 
+const DEFAULT_EQUIPMENT_FILTERS: EquipmentFilterOptions = {
+  search: '',
+  category: 'All',
+  status: 'need',
+  source: 'all',
+  sort: 'name',
+};
+
 const MAX_UNDO = 20;
 
 export function App() {
+  const [activeTab, setActiveTab] = useState<AppTab>('primes');
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [equipmentCatalog, setEquipmentCatalog] = useState<EquipmentCatalog | null>(null);
+  const [equipmentError, setEquipmentError] = useState<string | null>(null);
+  const [equipmentLoading, setEquipmentLoading] = useState(false);
+
   const [state, setState] = useState<TrackerState>(() => loadTrackerState());
-  const [filters, setFilters] = useState<FilterOptions>(DEFAULT_FILTERS);
+  const [primeFilters, setPrimeFilters] = useState<FilterOptions>(DEFAULT_PRIME_FILTERS);
+  const [equipmentFilters, setEquipmentFilters] = useState<EquipmentFilterOptions>(
+    DEFAULT_EQUIPMENT_FILTERS,
+  );
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [undoStack, setUndoStack] = useState<UndoEntry[]>([]);
   const [activeToast, setActiveToast] = useState<UndoEntry | null>(null);
@@ -58,9 +83,35 @@ export function App() {
     }
   }, []);
 
+  const fetchEquipmentCatalog = useCallback(async () => {
+    setEquipmentError(null);
+    setEquipmentLoading(true);
+    try {
+      const url = new URL('./data/equipment.json', window.location.href).toString();
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} loading equipment.json`);
+      }
+      const data = (await res.json()) as EquipmentCatalog;
+      setEquipmentCatalog(data);
+    } catch (err) {
+      setEquipmentError(
+        err instanceof Error ? err.message : 'Could not load Warframe equipment catalog.',
+      );
+    } finally {
+      setEquipmentLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     void fetchCatalog();
   }, [fetchCatalog]);
+
+  useEffect(() => {
+    if (activeTab === 'equipment' && !equipmentCatalog && !equipmentLoading && !equipmentError) {
+      void fetchEquipmentCatalog();
+    }
+  }, [activeTab, equipmentCatalog, equipmentLoading, equipmentError, fetchEquipmentCatalog]);
 
   useEffect(() => {
     saveTrackerState(state);
@@ -116,7 +167,7 @@ export function App() {
   }, []);
 
   const handleCraftItem = useCallback(
-    (item: PrimeItem) => {
+    (item: CraftableItem & { name: string }) => {
       setState((prev) => {
         pushUndo(`Crafted ${item.name}`, prev);
         return craftItem(prev, item);
@@ -126,7 +177,7 @@ export function App() {
   );
 
   const handleToggleMastered = useCallback(
-    (item: PrimeItem) => {
+    (item: { id: string; name: string }) => {
       setState((prev) => {
         const wasMastered = Boolean(prev.completedItems[item.id]?.mastered);
         pushUndo(`${wasMastered ? 'Unmastered' : 'Mastered'} ${item.name}`, prev);
@@ -135,6 +186,10 @@ export function App() {
     },
     [pushUndo],
   );
+
+  const handleToggleTrackedEquipment = useCallback((item: EquipmentItem) => {
+    setState((prev) => toggleTrackedEquipment(prev, item.id));
+  }, []);
 
   const handleChangeViewMode = useCallback((viewMode: ViewMode) => {
     setState((prev) => setPreferences(prev, { viewMode }));
@@ -174,7 +229,8 @@ export function App() {
       const target = catalog?.items.find((i) => i.id === itemId);
       if (!target) return;
 
-      setFilters((prev) => ({
+      setActiveTab('primes');
+      setPrimeFilters((prev) => ({
         ...prev,
         search: target.name,
         category: 'All',
@@ -195,165 +251,287 @@ export function App() {
     [catalog],
   );
 
-  const summary = useMemo(
-    () => (catalog ? getOverallSummary(catalog.items, state) : {
-      totalItems: 0,
-      masteredCount: 0,
-      readyCount: 0,
-      partsNeededCount: 0,
-      unmasteredItemsCount: 0,
-    }),
+  const primeSummary = useMemo(
+    () =>
+      catalog
+        ? getOverallSummary(catalog.items, state)
+        : {
+            totalItems: 0,
+            masteredCount: 0,
+            readyCount: 0,
+            partsNeededCount: 0,
+            unmasteredItemsCount: 0,
+          },
     [catalog, state],
   );
 
-  const filteredItems = useMemo(() => {
+  const equipmentSummary = useMemo(
+    () => (equipmentCatalog ? getEquipmentSummary(equipmentCatalog.items, state) : null),
+    [equipmentCatalog, state],
+  );
+
+  const filteredPrimes = useMemo(() => {
     if (!catalog) return [];
-    return filterAndSortItems(catalog.items, catalog.relics, state, filters);
-  }, [catalog, state, filters]);
+    return filterAndSortItems(catalog.items, catalog.relics, state, primeFilters);
+  }, [catalog, state, primeFilters]);
 
-  const activeGrouping = state.preferences.groupByCategory && filters.category === 'All';
+  const filteredEquipment = useMemo(() => {
+    if (!equipmentCatalog) return [];
+    return filterAndSortEquipment(equipmentCatalog.items, state, equipmentFilters);
+  }, [equipmentCatalog, state, equipmentFilters]);
 
-  const hasActiveFilters =
-    filters.search.trim() !== '' ||
-    filters.category !== 'All' ||
-    filters.status !== 'need' ||
-    filters.availability !== 'all';
+  const activePrimeGrouping = state.preferences.groupByCategory && primeFilters.category === 'All';
+  const activeEquipmentGrouping =
+    state.preferences.groupByCategory && equipmentFilters.category === 'All';
+
+  const hasActivePrimeFilters =
+    primeFilters.search.trim() !== '' ||
+    primeFilters.category !== 'All' ||
+    primeFilters.status !== 'need' ||
+    primeFilters.availability !== 'all';
+
+  const hasActiveEquipmentFilters =
+    equipmentFilters.search.trim() !== '' ||
+    equipmentFilters.category !== 'All' ||
+    equipmentFilters.status !== 'need' ||
+    equipmentFilters.source !== 'all';
 
   return (
     <div className="app-shell">
       <Header
-        summary={summary}
+        activeTab={activeTab}
+        primeSummary={primeSummary}
+        equipmentSummary={equipmentSummary}
+        equipmentTotalCount={equipmentCatalog?.stats.totalItems ?? null}
         resurgence={catalog?.resurgence ?? { active: false, expiry: null, relicCount: 0 }}
         generatedAt={catalog?.generatedAt ?? null}
         viewMode={state.preferences.viewMode}
+        onChangeTab={setActiveTab}
         onChangeViewMode={handleChangeViewMode}
         onOpenImportExport={() => setImportModalOpen(true)}
       />
 
-      <FilterBar
-        filters={filters}
-        showVaultedRelics={state.preferences.showVaultedRelics}
-        groupByCategory={state.preferences.groupByCategory}
-        onChangeFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
-        onToggleVaultedRelics={handleToggleVaultedRelics}
-        onToggleGroupByCategory={handleToggleGroupByCategory}
-      />
+      {activeTab === 'primes' ? (
+        <FilterBar
+          filters={primeFilters}
+          showVaultedRelics={state.preferences.showVaultedRelics}
+          groupByCategory={state.preferences.groupByCategory}
+          onChangeFilters={(patch) => setPrimeFilters((prev) => ({ ...prev, ...patch }))}
+          onToggleVaultedRelics={handleToggleVaultedRelics}
+          onToggleGroupByCategory={handleToggleGroupByCategory}
+        />
+      ) : (
+        <EquipmentFilterBar
+          filters={equipmentFilters}
+          groupByCategory={state.preferences.groupByCategory}
+          onChangeFilters={(patch) => setEquipmentFilters((prev) => ({ ...prev, ...patch }))}
+          onToggleGroupByCategory={handleToggleGroupByCategory}
+        />
+      )}
 
       <main className="main-content">
         <div className="container">
-          {loadError && (
-            <div className="state-panel" role="alert">
-              <h2>Could not load Prime catalog</h2>
-              <p>{loadError}</p>
-              <button type="button" className="btn btn-primary" onClick={() => void fetchCatalog()}>
-                Retry
-              </button>
-            </div>
-          )}
-
-          {!loadError && !catalog && (
-            <div className="skeleton-grid" aria-label="Loading Prime equipment catalog">
-              {Array.from({ length: 6 }).map((_, idx) => (
-                <div key={idx} className="skeleton-card" />
-              ))}
-            </div>
-          )}
-
-          {!loadError && catalog && (
+          {activeTab === 'primes' && (
             <>
-              <div className="results-meta">
-                <span>
-                  Showing <strong>{filteredItems.length}</strong> of{' '}
-                  <strong>{catalog.items.length}</strong> Prime sets
-                  {filters.search.trim() ? ` matching “${filters.search.trim()}”` : ''}
-                </span>
-                {hasActiveFilters && (
-                  <button
-                    type="button"
-                    className="results-clear-btn"
-                    onClick={() => setFilters(DEFAULT_FILTERS)}
-                  >
-                    Reset filters
+              {loadError && (
+                <div className="state-panel" role="alert">
+                  <h2>Could not load Prime catalog</h2>
+                  <p>{loadError}</p>
+                  <button type="button" className="btn btn-primary" onClick={() => void fetchCatalog()}>
+                    Retry
                   </button>
-                )}
-              </div>
-
-              {filteredItems.length === 0 ? (
-                <div className="state-panel">
-                  <h2>No matching Prime sets</h2>
-                  <p>
-                    {filters.status === 'mastered' && summary.masteredCount === 0
-                      ? 'You haven’t marked any Prime equipment as mastered yet.'
-                      : 'Try clearing your search or loosening the status and availability filters.'}
-                  </p>
-                  {hasActiveFilters && (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => setFilters(DEFAULT_FILTERS)}
-                    >
-                      Reset filters
-                    </button>
-                  )}
                 </div>
-              ) : state.preferences.viewMode === 'compact' ? (
-                <PrimeTable
-                  items={filteredItems}
-                  relics={catalog.relics}
-                  state={state}
-                  showVaultedRelics={state.preferences.showVaultedRelics}
-                  groupByCategory={activeGrouping}
-                  onCyclePart={handleCyclePart}
-                  onDecrementPart={handleDecrementPart}
-                  onCraftItem={handleCraftItem}
-                  onToggleMastered={handleToggleMastered}
-                />
-              ) : activeGrouping ? (
-                <div className="category-sections">
-                  {groupItemsByCategory(filteredItems).map(({ group, items: groupItems }) => (
-                    <section key={group} className="category-section" aria-label={group}>
-                      <h2 className="category-section-heading">
-                        <span>{group}</span>
-                        <span className="category-section-count">{groupItems.length}</span>
-                      </h2>
-                      <div className="prime-grid">
-                        {groupItems.map((item) => (
-                          <PrimeCard
-                            key={item.id}
-                            item={item}
-                            relics={catalog.relics}
-                            state={state}
-                            showVaultedRelics={state.preferences.showVaultedRelics}
-                            isHighlighted={highlightedItemId === item.id}
-                            onTogglePart={handleTogglePart}
-                            onSetPartCount={handleSetPartCount}
-                            onCraftItem={handleCraftItem}
-                            onToggleMastered={handleToggleMastered}
-                            onJumpToItem={handleJumpToItem}
-                          />
-                        ))}
-                      </div>
-                    </section>
+              )}
+
+              {!loadError && !catalog && (
+                <div className="skeleton-grid" aria-label="Loading Prime equipment catalog">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="skeleton-card" />
                   ))}
                 </div>
-              ) : (
-                <div className="prime-grid">
-                  {filteredItems.map((item) => (
-                    <PrimeCard
-                      key={item.id}
-                      item={item}
+              )}
+
+              {!loadError && catalog && (
+                <>
+                  <div className="results-meta">
+                    <span>
+                      Showing <strong>{filteredPrimes.length}</strong> of{' '}
+                      <strong>{catalog.items.length}</strong> Prime sets
+                      {primeFilters.search.trim() ? ` matching “${primeFilters.search.trim()}”` : ''}
+                    </span>
+                    {hasActivePrimeFilters && (
+                      <button
+                        type="button"
+                        className="results-clear-btn"
+                        onClick={() => setPrimeFilters(DEFAULT_PRIME_FILTERS)}
+                      >
+                        Reset filters
+                      </button>
+                    )}
+                  </div>
+
+                  {filteredPrimes.length === 0 ? (
+                    <div className="state-panel">
+                      <h2>No matching Prime sets</h2>
+                      <p>
+                        {primeFilters.status === 'mastered' && primeSummary.masteredCount === 0
+                          ? 'You haven’t marked any Prime equipment as mastered yet.'
+                          : 'Try clearing your search or loosening the status and availability filters.'}
+                      </p>
+                      {hasActivePrimeFilters && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setPrimeFilters(DEFAULT_PRIME_FILTERS)}
+                        >
+                          Reset filters
+                        </button>
+                      )}
+                    </div>
+                  ) : state.preferences.viewMode === 'compact' ? (
+                    <PrimeTable
+                      items={filteredPrimes}
                       relics={catalog.relics}
                       state={state}
                       showVaultedRelics={state.preferences.showVaultedRelics}
-                      isHighlighted={highlightedItemId === item.id}
-                      onTogglePart={handleTogglePart}
-                      onSetPartCount={handleSetPartCount}
+                      groupByCategory={activePrimeGrouping}
+                      onCyclePart={handleCyclePart}
+                      onDecrementPart={handleDecrementPart}
                       onCraftItem={handleCraftItem}
                       onToggleMastered={handleToggleMastered}
-                      onJumpToItem={handleJumpToItem}
                     />
+                  ) : activePrimeGrouping ? (
+                    <div className="category-sections">
+                      {groupItemsByCategory(filteredPrimes).map(({ group, items: groupItems }) => (
+                        <section key={group} className="category-section" aria-label={group}>
+                          <h2 className="category-section-heading">
+                            <span>{group}</span>
+                            <span className="category-section-count">{groupItems.length}</span>
+                          </h2>
+                          <div className="prime-grid">
+                            {groupItems.map((item) => (
+                              <PrimeCard
+                                key={item.id}
+                                item={item}
+                                relics={catalog.relics}
+                                state={state}
+                                showVaultedRelics={state.preferences.showVaultedRelics}
+                                isHighlighted={highlightedItemId === item.id}
+                                onTogglePart={handleTogglePart}
+                                onSetPartCount={handleSetPartCount}
+                                onCraftItem={handleCraftItem}
+                                onToggleMastered={handleToggleMastered}
+                                onJumpToItem={handleJumpToItem}
+                              />
+                            ))}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="prime-grid">
+                      {filteredPrimes.map((item) => (
+                        <PrimeCard
+                          key={item.id}
+                          item={item}
+                          relics={catalog.relics}
+                          state={state}
+                          showVaultedRelics={state.preferences.showVaultedRelics}
+                          isHighlighted={highlightedItemId === item.id}
+                          onTogglePart={handleTogglePart}
+                          onSetPartCount={handleSetPartCount}
+                          onCraftItem={handleCraftItem}
+                          onToggleMastered={handleToggleMastered}
+                          onJumpToItem={handleJumpToItem}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
+
+          {activeTab === 'equipment' && (
+            <>
+              {equipmentError && (
+                <div className="state-panel" role="alert">
+                  <h2>Could not load equipment catalog</h2>
+                  <p>{equipmentError}</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => void fetchEquipmentCatalog()}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
+              {!equipmentError && (equipmentLoading || !equipmentCatalog) && (
+                <div className="skeleton-grid" aria-label="Loading Warframe equipment catalog">
+                  {Array.from({ length: 6 }).map((_, idx) => (
+                    <div key={idx} className="skeleton-card" />
                   ))}
                 </div>
+              )}
+
+              {!equipmentError && equipmentCatalog && (
+                <>
+                  <div className="results-meta">
+                    <span>
+                      Showing <strong>{filteredEquipment.length}</strong> of{' '}
+                      <strong>{equipmentCatalog.items.length}</strong> items
+                      {equipmentFilters.search.trim()
+                        ? ` matching “${equipmentFilters.search.trim()}”`
+                        : ''}
+                    </span>
+                    {hasActiveEquipmentFilters && (
+                      <button
+                        type="button"
+                        className="results-clear-btn"
+                        onClick={() => setEquipmentFilters(DEFAULT_EQUIPMENT_FILTERS)}
+                      >
+                        Reset filters
+                      </button>
+                    )}
+                  </div>
+
+                  {filteredEquipment.length === 0 ? (
+                    <div className="state-panel">
+                      <h2>No matching equipment</h2>
+                      <p>
+                        {equipmentFilters.status === 'tracked' &&
+                        (equipmentSummary?.trackedCount ?? 0) === 0
+                          ? 'Star any item in Unmastered view to build your quick tracking list.'
+                          : equipmentFilters.status === 'mastered' &&
+                              (equipmentSummary?.masteredCount ?? 0) === 0
+                            ? 'You haven’t marked any non-Prime equipment as mastered yet.'
+                            : 'Try clearing your search or loosening the status and source filters.'}
+                      </p>
+                      {hasActiveEquipmentFilters && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setEquipmentFilters(DEFAULT_EQUIPMENT_FILTERS)}
+                        >
+                          Reset filters
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <EquipmentTable
+                      items={filteredEquipment}
+                      state={state}
+                      groupByCategory={activeEquipmentGrouping}
+                      onCyclePart={handleCyclePart}
+                      onDecrementPart={handleDecrementPart}
+                      onToggleTracked={handleToggleTrackedEquipment}
+                      onCraftItem={handleCraftItem}
+                      onToggleMastered={handleToggleMastered}
+                    />
+                  )}
+                </>
               )}
             </>
           )}

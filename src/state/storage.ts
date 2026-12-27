@@ -47,6 +47,17 @@ function sanitizeCompletedItems(raw: unknown): TrackerState['completedItems'] {
   return result;
 }
 
+function sanitizeTrackedEquipment(raw: unknown): Record<string, true> {
+  const result: Record<string, true> = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return result;
+  for (const [k, v] of Object.entries(raw)) {
+    if (typeof k === 'string' && k.length > 0 && v) {
+      result[k] = true;
+    }
+  }
+  return result;
+}
+
 function sanitizePreferences(raw: unknown): TrackerPreferences {
   const rec = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
   return {
@@ -64,11 +75,13 @@ export function loadTrackerState(storage: Storage = window.localStorage): Tracke
     if (!parsed || typeof parsed !== 'object' || parsed.version !== 1) {
       return createEmptyTrackerState();
     }
+    const trackedEquipment = sanitizeTrackedEquipment(parsed.trackedEquipment);
     return {
       version: 1,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
       ownedParts: sanitizeOwnedParts(parsed.ownedParts),
       completedItems: sanitizeCompletedItems(parsed.completedItems),
+      ...(Object.keys(trackedEquipment).length > 0 ? { trackedEquipment } : {}),
       preferences: sanitizePreferences(parsed.preferences),
     };
   } catch {
@@ -150,7 +163,27 @@ export function toggleItemMastered(state: TrackerState, itemId: string): Tracker
   });
 }
 
-export function craftItem(state: TrackerState, item: PrimeItem): TrackerState {
+export function toggleTrackedEquipment(state: TrackerState, itemId: string): TrackerState {
+  const prev = state.trackedEquipment ?? {};
+  const nextTracked = { ...prev };
+  if (nextTracked[itemId]) {
+    delete nextTracked[itemId];
+  } else {
+    nextTracked[itemId] = true;
+  }
+  const hasAny = Object.keys(nextTracked).length > 0;
+  return touch({
+    ...state,
+    trackedEquipment: hasAny ? nextTracked : undefined,
+  });
+}
+
+export interface CraftableItem {
+  id: string;
+  parts: ReadonlyArray<{ id: string; required: number }>;
+}
+
+export function craftItem(state: TrackerState, item: CraftableItem): TrackerState {
   const nextOwned = { ...state.ownedParts };
   for (const part of item.parts) {
     const current = nextOwned[part.id] ?? 0;
@@ -245,12 +278,14 @@ export function parseImportedState(
   if (obj.version === 1 || ('ownedParts' in obj && !('missingParts' in obj))) {
     const ownedParts = sanitizeOwnedParts(obj.ownedParts);
     const completedItems = sanitizeCompletedItems(obj.completedItems);
+    const trackedEquipment = sanitizeTrackedEquipment(obj.trackedEquipment);
     const preferences = sanitizePreferences(obj.preferences);
     const nextState: TrackerState = {
       version: 1,
       updatedAt: new Date().toISOString(),
       ownedParts,
       completedItems,
+      ...(Object.keys(trackedEquipment).length > 0 ? { trackedEquipment } : {}),
       preferences,
     };
     return {

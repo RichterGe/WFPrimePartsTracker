@@ -1,3 +1,5 @@
+export type AppTab = 'primes' | 'equipment';
+
 export type ViewMode = 'cards' | 'compact';
 
 export interface CompletedItemRecord {
@@ -14,10 +16,12 @@ export interface TrackerPreferences {
 export interface TrackerState {
   version: 1;
   updatedAt: string;
-  /** Map of PrimePart.id -> owned count (0 or omitted means not owned). */
+  /** Map of PrimePart.id or EquipmentPart.id -> owned count (0 or omitted means not owned). */
   ownedParts: Record<string, number>;
-  /** Map of PrimeItem.id -> completion flags. */
+  /** Map of PrimeItem.id or EquipmentItem.id -> completion flags. */
   completedItems: Record<string, CompletedItemRecord>;
+  /** Map of EquipmentItem.id -> true for starred / wishlisted non-Prime items. */
+  trackedEquipment?: Record<string, true>;
   preferences: TrackerPreferences;
 }
 
